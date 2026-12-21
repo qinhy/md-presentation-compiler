@@ -1,0 +1,9 @@
+schema_version: "1.0"
+foreground: "#F4F7FF"
+background: "#101B32"
+accent: "#69E4CA"
+muted: "#B8C9E6"
+heading: 72
+body: 40
+line_height: 1.25
+slide_numbers: true

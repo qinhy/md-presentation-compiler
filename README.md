@@ -16,17 +16,21 @@ Open **dist/web/index.html** directly in a browser. Use the arrow keys to naviga
 
 To develop the compiler, use `python -m pip install -e ".[test]"`. If the command is outside your PATH, run `python -m presentation build` or `python -m presentation.cli build`.
 
-## Try both examples
+## Try the examples
 
 ```sh
 mdpres build content.md --target all
 mdpres build examples/retinaface/content.md
 mdpres validate examples/retinaface/content.md
+mdpres build examples/binary-search/content.md
+mdpres validate examples/binary-search/content.md
 ```
 
 The root example plots a synthetic point cloud. Its six slides exercise every built-in layout, including an editable table and Japanese and Chinese paragraphs. Run `python tools/terrain.py` to recreate the figure and print the sampled heights.
 
 The four-slide RetinaFace example adapts the supplied proposal and demonstrates a hand-edited nested layout. Its numbers are sample data from the proposal. The original architecture image was unavailable and that section is omitted. Each example writes to its own dist directory.
+
+The [binary search tutorial](examples/binary-search/content.md) walks through a successful search and a missing value. It uses explicit slide breaks, fenced Python code, a trace table and a dark theme. It relies on automatic planning.
 
 ## Write a deck
 
