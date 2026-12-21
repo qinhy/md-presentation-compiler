@@ -253,6 +253,18 @@ def test_research_plan(tmp_path):
         assert original in txt
 
 
+@pytest.mark.parametrize("enabled", [True, False])
+def test_page_numbers(source, enabled):
+    (source.parent / "style.yaml").write_text(f"slide_numbers: {enabled}\n")
+    ir = Project(source).compile()
+    for i, page in enumerate(ir.slides, 1):
+        numbers = [e for e in page.elements if e.lines == [f"{i:02} / 02"]]
+        assert len(numbers) == int(enabled)
+        if enabled:
+            box = numbers[0].bounds
+            assert box.y >= 980 and box.x + box.w == ir.width - 104
+
+
 def test_branding(source):
     root = source.parent
     (root / "style.yaml").write_text(

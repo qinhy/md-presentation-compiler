@@ -26,6 +26,7 @@ def render(ir, resources):
     .reveal .slides section table.el :is(td,th) {box-sizing:border-box;vertical-align:middle;
         text-align:left;font:inherit;border:0;box-shadow:inset 0 -1px #8888}
     .reveal .controls, .reveal .progress {color:#c45d35}
+    .reveal .controls {bottom:calc(100% - 9em);font-size:min(10px, 1vw)}
     """)
     pages = []
     for slide in ir.slides:

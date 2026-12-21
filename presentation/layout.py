@@ -219,13 +219,24 @@ class Layout:
             )
             self.text(src.text, b, size, src.id, heading, align=align)
 
-    def footer(self):
+    def footer(self, index, total):
         s = self.s
         brand = s.branding
         width = 1920 - 2 * s.margin
         label, note = brand.classification, brand.footer
-        if not (label or note):
+        if not (label or note or s.slide_numbers):
             return 1080 - s.margin
+        if s.slide_numbers:
+            number = f"{index:02} / {total:02}"
+            size = min(s.caption, int(72 / (s.line_height + 0.12)))
+            number_width = ceil(font(self.faces.reg, size).getlength(number) / 0.95)
+            self.text(
+                number,
+                rect(1920 - s.margin - number_width, 980, number_width, 72),
+                size,
+                color=self.dim,
+            )
+            width -= number_width + s.gap
         band = rect(s.margin, 980, width, 72)
         left, right = split(band, True, [2, 3], s.gap) if label and note else (band, band)
         if label:
@@ -266,14 +277,7 @@ class Layout:
                     bold=bool(brand.company),
                     color=self.dim,
                 )
-            if s.slide_numbers:
-                self.text(
-                    f"{i:02} / {len(plan.slides):02}",
-                    rect(1920 - m - 180, 42, 180, 72),
-                    s.caption,
-                    color=self.dim,
-                )
-            bottom = self.footer()
+            bottom = self.footer(i, len(plan.slides))
             self.place(slide.layout, rect(m, 160, 1920 - 2 * m, bottom - 160))
         check(self.ir, self.rules)
         for key, payload in self.faces.export():
