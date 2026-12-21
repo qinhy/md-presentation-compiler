@@ -94,6 +94,14 @@ class Plan(Model):
     slides: list[Slide] = Field(min_length=1)
 
 
+class Branding(Model):
+    company: str = ""
+    logo: str = ""
+    logo_on_foreground: str = ""
+    classification: str = ""
+    footer: str = ""
+
+
 class Style(Model):
     schema_version: Version = "1.0"
     background: Color = "#F5F3EE"
@@ -109,6 +117,7 @@ class Style(Model):
     line_height: float = Field(default=1.32, ge=1.15, le=1.8)
     cjk_font: str = ""
     slide_numbers: bool = True
+    branding: Branding = Field(default_factory=Branding)
 
 
 class Rules(Model):

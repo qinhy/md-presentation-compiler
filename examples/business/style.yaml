@@ -1,0 +1,10 @@
+schema_version: "1.0"
+background: "#FAFBFD"
+foreground: "#12243B"
+muted: "#465D75"
+accent: "#008572"
+branding:
+  company: Northline
+  logo: assets/northline.png
+  classification: CONFIDENTIAL
+  footer: Executive review  /  Q2 2026  /  Illustrative data

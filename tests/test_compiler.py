@@ -251,3 +251,38 @@ def test_research_plan(tmp_path):
     txt = " ".join(line for e in ir.slides[2].elements for line in e.lines)
     for original in ("35.40%", "12,880", "1.58-bit"):
         assert original in txt
+
+
+def test_branding(source):
+    root = source.parent
+    (root / "style.yaml").write_text(
+        "branding:\n"
+        "  company: Northline\n"
+        "  logo: normal.png\n"
+        "  logo_on_foreground: inverse.png\n"
+        "  classification: CONFIDENTIAL\n"
+        "  footer: Q2 review\n"
+    )
+    for name, color in [("normal", "blue"), ("inverse", "white")]:
+        Image.new("RGB", (200, 100), color).save(root / f"{name}.png")
+    ir = Project(source).build()
+    assert len(ir.images) == 2
+    assert ir.slides[0].elements[0].asset != ir.slides[1].elements[0].asset
+    for page in ir.slides:
+        logo = page.elements[0]
+        assert logo.type == "image" and logo.bounds.w == 2 * logo.bounds.h
+        assert all(e.bounds.y + e.bounds.h <= 980 for e in page.elements if e.source)
+    html = (root / "dist/web/index.html").read_text(encoding="utf-8")
+    assert html.count("CONFIDENTIAL") == len(ir.slides)
+    for slide in Presentation(str(root / "dist/presentation.pptx")).slides:
+        labels = [s.text for s in slide.shapes if s.has_text_frame]
+        assert {"Northline", "CONFIDENTIAL", "Q2 review"} <= set(labels)
+        assert any(s.shape_type == 13 for s in slide.shapes)
+    Image.new("RGB", (200, 100), "red").save(root / "normal.png")
+    assert Project(source).compile().images != ir.images
+
+
+def test_missing_logo(source):
+    (source.parent / "style.yaml").write_text("branding:\n  logo: ../outside.png\n")
+    with pytest.raises(ValueError, match="outside project"):
+        Project(source).compile()

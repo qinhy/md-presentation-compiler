@@ -1,4 +1,38 @@
 {
+  "$defs": {
+    "Branding": {
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "default": "",
+          "title": "Classification",
+          "type": "string"
+        },
+        "company": {
+          "default": "",
+          "title": "Company",
+          "type": "string"
+        },
+        "footer": {
+          "default": "",
+          "title": "Footer",
+          "type": "string"
+        },
+        "logo": {
+          "default": "",
+          "title": "Logo",
+          "type": "string"
+        },
+        "logo_on_foreground": {
+          "default": "",
+          "title": "Logo On Foreground",
+          "type": "string"
+        }
+      },
+      "title": "Branding",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "accent": {
@@ -19,6 +53,9 @@
       "minimum": 1,
       "title": "Body",
       "type": "integer"
+    },
+    "branding": {
+      "$ref": "#/$defs/Branding"
     },
     "caption": {
       "default": 30,

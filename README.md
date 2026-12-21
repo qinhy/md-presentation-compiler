@@ -32,6 +32,24 @@ The four-slide RetinaFace example adapts the supplied proposal and demonstrates 
 
 The [binary search tutorial](examples/binary-search/content.md) walks through a successful search and a missing value. It uses explicit slide breaks, fenced Python code, a trace table and a dark theme. It relies on automatic planning.
 
+The [business example](examples/business/content.md) uses fictional pilot data and a reusable company theme. Run `mdpres build examples/business/content.md` and `mdpres validate examples/business/content.md`.
+
+## Company branding
+
+Copy the [business theme](examples/business/style.yaml) and its [logo](examples/business/assets/northline.png) into your deck folder, keeping the logo under `assets/`. Customize any of these optional fields in `style.yaml`.
+
+```yaml
+branding:
+  company: Northline
+  logo: assets/northline.png
+  classification: CONFIDENTIAL
+  footer: Executive review  /  Q2 2026
+```
+
+The logo replaces the accent bar. The header shows the company and the Markdown author. Use a local PNG, JPEG or WebP image. A transparent PNG works well. The logo keeps its proportions within a 300 × 72 box. For a second logo on covers and metric slides, set `branding.logo_on_foreground` to its file path.
+
+The classification and footer appear on every slide in both formats. Omit both to reclaim the footer space. Keep labels short and run a build to check fit. A confidentiality label is a visible notice only. It does not restrict access to the files.
+
 ## Write a deck
 
 Put each deck in its own directory. Start with a UTF-8 file named content.md and add optional style.yaml and view-rules.yaml files beside it. Relative paths resolve from this folder.

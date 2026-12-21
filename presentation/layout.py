@@ -172,8 +172,8 @@ class Layout:
             self.text(value, top, self.s.title, src.id, True, align="end")
             self.text(key, bottom, self.s.body, src.id, align="start")
 
-    def image(self, src, b):
-        with Image.open(local(self.root, src.asset)) as original:
+    def image(self, asset, b, alt, source=None):
+        with Image.open(local(self.root, asset)) as original:
             if original.format not in {"JPEG", "PNG", "WEBP"}:
                 raise ValueError("Use PNG, JPEG or WebP")
             img = ImageOps.exif_transpose(original).convert("RGBA")
@@ -187,11 +187,12 @@ class Layout:
             w, h = round(img.width * scale), round(img.height * scale)
             self.add(
                 "image",
-                rect(b.x + (b.w - w) // 2, b.y + (b.h - h) // 2, w, h),
-                src.id,
+                rect(b.x + ((b.w - w) // 2 if source else 0), b.y + (b.h - h) // 2, w, h),
+                source,
                 asset=name,
-                alt=src.text,
+                alt=alt,
             )
+            return w
 
     def place(self, n, b):
         if n.children:
@@ -203,7 +204,9 @@ class Layout:
                 self.place(node, slot)
             return
         src = self.blocks[n.source]
-        if n.type in ("image", "table", "metrics"):
+        if n.type == "image":
+            self.image(src.asset, b, src.text, src.id)
+        elif n.type in ("table", "metrics"):
             getattr(self, n.type)(src, b)
         elif n.type == "list":
             for item, slot in zip(src.items, split(b, False, [1] * len(src.items), 14)):
@@ -215,6 +218,21 @@ class Layout:
                 "end" if n.type == "title" else ("start" if self.cover else "center")
             )
             self.text(src.text, b, size, src.id, heading, align=align)
+
+    def footer(self):
+        s = self.s
+        brand = s.branding
+        width = 1920 - 2 * s.margin
+        label, note = brand.classification, brand.footer
+        if not (label or note):
+            return 1080 - s.margin
+        band = rect(s.margin, 980, width, 72)
+        left, right = split(band, True, [2, 3], s.gap) if label and note else (band, band)
+        if label:
+            self.text(label, left, s.caption, bold=True)
+        if note:
+            self.text(note, right, s.caption, color=self.dim)
+        return min(1080 - s.margin, band.y - s.gap)
 
     def build(self, plan):
         s = self.s
@@ -228,12 +246,21 @@ class Layout:
             self.dim = self.ink if dark else s.muted
             self.page = Page(id=slide.id, background=bg, elements=[])
             self.ir.slides.append(self.page)
-            self.add("rectangle", rect(m, 72, 100, 10), color=s.accent)
-            if self.ir.author:
+            brand = s.branding
+            logo = (brand.logo_on_foreground if dark else "") or brand.logo
+            if logo:
+                width = self.image(logo, rect(m, 42, 300, 72), brand.company or "Logo")
+            else:
+                width = 100
+                self.add("rectangle", rect(m, 72, width, 10), color=s.accent)
+            header = "  /  ".join(dict.fromkeys(filter(None, [brand.company, self.ir.author])))
+            if header:
+                start = m + width + 34
                 self.text(
-                    self.ir.author,
-                    rect(m + 134, 42, 1920 - 2 * m - 334, 72),
+                    header,
+                    rect(start, 42, 1920 - m - 200 - start, 72),
                     s.caption,
+                    bold=bool(brand.company),
                     color=self.dim,
                 )
             if s.slide_numbers:
@@ -243,7 +270,8 @@ class Layout:
                     s.caption,
                     color=self.dim,
                 )
-            self.place(slide.layout, rect(m, 160, 1920 - 2 * m, 920 - m))
+            bottom = self.footer()
+            self.place(slide.layout, rect(m, 160, 1920 - 2 * m, bottom - 160))
         check(self.ir, self.rules)
         for key, payload in self.faces.export():
             name = digest(payload) + ".otf"

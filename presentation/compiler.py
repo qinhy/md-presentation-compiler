@@ -154,6 +154,9 @@ class Project:
             validate,
         )
         inputs = [local(self.root, b.asset) for b in doc.blocks if b.kind == "image"]
+        for logo in (style.branding.logo, style.branding.logo_on_foreground):
+            if logo:
+                inputs.append(local(self.root, logo))
         inputs += [
             VENDOR / "NotoSans-Regular.ttf",
             VENDOR / "NotoSans-Bold.ttf",
