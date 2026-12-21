@@ -1,0 +1,105 @@
+# md-presentation-compiler · 0.1.0
+
+Build an offline Reveal.js presentation and an editable PowerPoint from the same Markdown file. The Python compiler runs locally. Use its deterministic planner, or let a coding agent prepare a JSON plan that you can review and reuse.
+
+## Quick start
+
+From this directory with Python 3.10 or newer, preferably in a virtual environment, run
+
+```sh
+python -m pip install .
+mdpres build
+mdpres validate
+```
+
+Open **dist/web/index.html** directly in a browser. Use the arrow keys to navigate and Escape for the overview. Open **dist/presentation.pptx** to edit text, shapes, pictures and tables. For the closest PowerPoint match, install the Noto Sans regular and bold fonts and the Noto Sans CJK collection included under presentation/vendor. The HTML already includes its own fonts.
+
+To develop the compiler, use `python -m pip install -e ".[test]"`. If the command is outside your PATH, run `python -m presentation build` or `python -m presentation.cli build`.
+
+## Try both examples
+
+```sh
+mdpres build content.md --target all
+mdpres build examples/retinaface/content.md
+mdpres validate examples/retinaface/content.md
+```
+
+The root example plots a synthetic point cloud. Its six slides exercise every built-in layout, including an editable table and Japanese and Chinese paragraphs. Run `python tools/terrain.py` to recreate the figure and print the sampled heights.
+
+The four-slide RetinaFace example adapts the supplied proposal and demonstrates a hand-edited nested layout. Its numbers are sample data from the proposal. The original architecture image was unavailable and that section is omitted. Each example writes to its own dist directory.
+
+## Write a deck
+
+Put each deck in its own directory. Start with a UTF-8 file named content.md and add optional style.yaml and view-rules.yaml files beside it. Relative paths resolve from this folder.
+
+```markdown
+---
+title: Field trial
+author: Vision Team
+aspect_ratio: "16:9"
+---
+# Field trial
+
+Camera placement and inference time
+
+## Findings {#findings}
+
+- The fixed camera captured the full row.
+- Shadows reduced contrast near the edge.
+
+---
+
+## Next trial
+
+Repeat the run in the afternoon.
+```
+
+Run `mdpres build path/to/content.md`. The first pair of delimiters encloses YAML front matter. Put blank lines around a later horizontal rule to force a slide break. Headings suggest slide boundaries. Keep paragraphs short. The compiler supports simple headings, paragraphs, flat lists, fenced code, pipe tables and standalone local PNG, JPEG or WebP images. Markdown emphasis and links retain their visible labels as plain text. Code is rendered as plain text. Raw HTML is escaped. Nested lists and block quotes are outside the supported dialect.
+
+## Change the design
+
+Edit style.yaml for the palette, type sizes and spacing. The view rules control minimum contrast, minimum size, maximum table rows and tree depth. Defaults are available in schemas. For full control over grouping, run
+
+```sh
+mdpres inspect
+mdpres plan
+mdpres compile
+mdpres build
+mdpres validate
+```
+
+The plan command creates presentation-plan.json. Edit it between plan and compile. Each source ID in build/document.json belongs to exactly one leaf. Use row and column containers with relative ratios, e.g. `[3, 2]`. See examples/retinaface/presentation-plan.json for a complete example. The inspect command prints the document as JSON.
+
+When there is no saved plan, build replans automatically. A saved plan is protected against source changes. Reconcile its references and hash after reviewing the new document, or use `mdpres plan --force` to discard custom planning and regenerate. The separate `mdpres build --force` refreshes cached stages and leaves your plan intact.
+
+Repository-local instructions for Codex and Claude Code are included. Ask the agent to use `$build-presentation` or `/build-presentation` in a supported client. The agent edits the plan. The compiler makes no network or model calls during a build.
+
+## Preview and verification
+
+| Command | Result |
+|---|---|
+| `mdpres serve --watch` | Serve locally on port 8000 and rebuild web on edits. Refresh the browser after a change. |
+| `mdpres build --target pptx` | Emit only PowerPoint |
+| `mdpres build --target web` | Emit only standalone HTML |
+| `mdpres validate --target web` | Check an existing web build against the current inputs |
+| `python -m pytest -q` | Run the test suite after installing the test extra |
+| `mdpres schemas` | Regenerate the five JSON schemas in the current directory |
+
+For visual QA, install LibreOffice with soffice on PATH, install the bundled fonts, and run these commands from the example directory with the compiler installed. The script path below assumes the root example.
+
+```sh
+python -m pip install ".[visual]"
+python -m playwright install chromium
+mdpres build
+python tools/visual_check.py
+```
+
+The result is build/visual/comparison.png and a pair of PNGs per slide. Set CHROMIUM_PATH to use an existing Chromium binary. The LibreOffice render is an approximation of the PowerPoint display.
+
+## Scope and deployment
+
+This release uses a fixed 16:9 canvas and strict content binding. A metric grid uses editable text boxes. A table leaf creates a native PowerPoint table. The compiler does not generate prose, embed desktop fonts in PPTX, create native charts, or import custom PowerPoint masters. If a block cannot fit, shorten or split it to keep the text readable.
+
+The test workflow builds both examples. The optional GitHub Pages workflow runs only on manual dispatch after Pages is configured for GitHub Actions. It publishes dist/web from the root project. Review the deck for private content first.
+
+Read ARCHITECTURE.md for implementation details. Bundled assets include the Reveal.js 5.2.1 npm distribution under MIT and Noto fonts under the SIL Open Font License. See the license notices in presentation/vendor.

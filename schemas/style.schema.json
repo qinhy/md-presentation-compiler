@@ -1,0 +1,96 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "accent": {
+      "default": "#A84B28",
+      "pattern": "^#[a-fA-F0-9]{6}$",
+      "title": "Accent",
+      "type": "string"
+    },
+    "background": {
+      "default": "#F5F3EE",
+      "pattern": "^#[a-fA-F0-9]{6}$",
+      "title": "Background",
+      "type": "string"
+    },
+    "body": {
+      "default": 44,
+      "maximum": 400,
+      "minimum": 1,
+      "title": "Body",
+      "type": "integer"
+    },
+    "caption": {
+      "default": 30,
+      "maximum": 400,
+      "minimum": 1,
+      "title": "Caption",
+      "type": "integer"
+    },
+    "cjk_font": {
+      "default": "",
+      "title": "Cjk Font",
+      "type": "string"
+    },
+    "foreground": {
+      "default": "#171717",
+      "pattern": "^#[a-fA-F0-9]{6}$",
+      "title": "Foreground",
+      "type": "string"
+    },
+    "gap": {
+      "default": 36,
+      "maximum": 90,
+      "minimum": 12,
+      "title": "Gap",
+      "type": "integer"
+    },
+    "heading": {
+      "default": 74,
+      "maximum": 400,
+      "minimum": 1,
+      "title": "Heading",
+      "type": "integer"
+    },
+    "line_height": {
+      "default": 1.32,
+      "maximum": 1.8,
+      "minimum": 1.15,
+      "title": "Line Height",
+      "type": "number"
+    },
+    "margin": {
+      "default": 104,
+      "maximum": 180,
+      "minimum": 40,
+      "title": "Margin",
+      "type": "integer"
+    },
+    "muted": {
+      "default": "#696969",
+      "pattern": "^#[a-fA-F0-9]{6}$",
+      "title": "Muted",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slide_numbers": {
+      "default": true,
+      "title": "Slide Numbers",
+      "type": "boolean"
+    },
+    "title": {
+      "default": 112,
+      "maximum": 400,
+      "minimum": 1,
+      "title": "Title",
+      "type": "integer"
+    }
+  },
+  "title": "Style",
+  "type": "object"
+}

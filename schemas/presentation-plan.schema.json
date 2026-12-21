@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "gap": {
+          "default": "medium",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "title": "Gap",
+          "type": "string"
+        },
+        "ratios": {
+          "default": [],
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "title": "Ratios",
+          "type": "array"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "pattern": "^[\\w.-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "type": {
+          "enum": [
+            "row",
+            "column",
+            "title",
+            "heading",
+            "text",
+            "list",
+            "image",
+            "table",
+            "metrics",
+            "code"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Slide": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "enum": [
+            "cover",
+            "bullet_points",
+            "two_columns",
+            "image_feature",
+            "metric_grid",
+            "data_table",
+            "custom"
+          ],
+          "title": "Component",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[\\w.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "intent": {
+          "default": "",
+          "title": "Intent",
+          "type": "string"
+        },
+        "layout": {
+          "$ref": "#/$defs/Node"
+        }
+      },
+      "required": [
+        "id",
+        "component",
+        "layout"
+      ],
+      "title": "Slide",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slides": {
+      "items": {
+        "$ref": "#/$defs/Slide"
+      },
+      "minItems": 1,
+      "title": "Slides",
+      "type": "array"
+    },
+    "source_hash": {
+      "title": "Source Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_hash",
+    "slides"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

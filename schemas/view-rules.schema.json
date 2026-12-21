@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "max_depth": {
+      "default": 5,
+      "maximum": 12,
+      "minimum": 2,
+      "title": "Max Depth",
+      "type": "integer"
+    },
+    "max_rows": {
+      "default": 8,
+      "maximum": 20,
+      "minimum": 2,
+      "title": "Max Rows",
+      "type": "integer"
+    },
+    "min_contrast": {
+      "default": 4.5,
+      "maximum": 21,
+      "minimum": 1,
+      "title": "Min Contrast",
+      "type": "number"
+    },
+    "min_font": {
+      "default": 26,
+      "maximum": 48,
+      "minimum": 16,
+      "title": "Min Font",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "title": "Rules",
+  "type": "object"
+}

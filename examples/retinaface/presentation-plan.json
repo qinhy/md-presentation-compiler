@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "slides": [
+    {
+      "component": "cover",
+      "id": "slide-001",
+      "intent": "",
+      "layout": {
+        "children": [
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "title.heading",
+            "type": "title"
+          },
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "title.text.5d88e8a66f2d",
+            "type": "text"
+          }
+        ],
+        "gap": "medium",
+        "ratios": [
+          2.0,
+          1.0
+        ],
+        "source": null,
+        "type": "column"
+      }
+    },
+    {
+      "id": "approach",
+      "component": "custom",
+      "intent": "Pair the problem with the proposed changes.",
+      "layout": {
+        "type": "row",
+        "ratios": [
+          1,
+          1
+        ],
+        "gap": "large",
+        "children": [
+          {
+            "children": [
+              {
+                "source": "background.heading",
+                "type": "heading"
+              },
+              {
+                "source": "background.text.09f8797d845a",
+                "type": "text"
+              }
+            ],
+            "gap": "medium",
+            "ratios": [
+              1,
+              3
+            ],
+            "source": null,
+            "type": "column"
+          },
+          {
+            "children": [
+              {
+                "source": "approach.heading",
+                "type": "heading"
+              },
+              {
+                "source": "approach.list.7741a0cede7d",
+                "type": "list"
+              }
+            ],
+            "gap": "medium",
+            "ratios": [
+              1,
+              3
+            ],
+            "source": null,
+            "type": "column"
+          }
+        ]
+      }
+    },
+    {
+      "component": "metric_grid",
+      "id": "slide-004",
+      "intent": "",
+      "layout": {
+        "children": [
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "results.heading",
+            "type": "heading"
+          },
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "results.table.3797f1bda3ec",
+            "type": "metrics"
+          }
+        ],
+        "gap": "medium",
+        "ratios": [
+          21.0,
+          79.0
+        ],
+        "source": null,
+        "type": "column"
+      }
+    },
+    {
+      "component": "bullet_points",
+      "id": "slide-005",
+      "intent": "",
+      "layout": {
+        "children": [
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "conclusion.heading",
+            "type": "heading"
+          },
+          {
+            "children": [],
+            "gap": "medium",
+            "ratios": [],
+            "source": "conclusion.text.c15d93100485",
+            "type": "text"
+          }
+        ],
+        "gap": "medium",
+        "ratios": [
+          21.0,
+          79.0
+        ],
+        "source": null,
+        "type": "column"
+      }
+    }
+  ],
+  "source_hash": "15d0aea7b966ea75f783a43a608a752a5f6949e9bd71b4a665bb308fcd9ef145"
+}

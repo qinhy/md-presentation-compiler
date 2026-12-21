@@ -1,0 +1,257 @@
+{
+  "$defs": {
+    "Bounds": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "exclusiveMinimum": 0,
+          "title": "H",
+          "type": "integer"
+        },
+        "w": {
+          "exclusiveMinimum": 0,
+          "title": "W",
+          "type": "integer"
+        },
+        "x": {
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "title": "Y",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "title": "Bounds",
+      "type": "object"
+    },
+    "Element": {
+      "additionalProperties": false,
+      "properties": {
+        "alt": {
+          "default": "",
+          "title": "Alt",
+          "type": "string"
+        },
+        "asset": {
+          "default": "",
+          "title": "Asset",
+          "type": "string"
+        },
+        "bold": {
+          "default": false,
+          "title": "Bold",
+          "type": "boolean"
+        },
+        "bounds": {
+          "$ref": "#/$defs/Bounds"
+        },
+        "cells": {
+          "default": [],
+          "items": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "color": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "family": {
+          "default": "Noto Sans",
+          "title": "Family",
+          "type": "string"
+        },
+        "header": {
+          "default": "#171717",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Header",
+          "type": "string"
+        },
+        "heights": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Heights",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[\\w.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "leading": {
+          "default": 0,
+          "title": "Leading",
+          "type": "integer"
+        },
+        "lines": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "padding": {
+          "default": 0,
+          "title": "Padding",
+          "type": "integer"
+        },
+        "paper": {
+          "default": "#FFFFFF",
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Paper",
+          "type": "string"
+        },
+        "size": {
+          "default": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "pattern": "^[\\w.-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "rectangle",
+            "image",
+            "table"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "widths": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Widths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "bounds",
+        "color"
+      ],
+      "title": "Element",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[\\w.-]+$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "background",
+        "elements"
+      ],
+      "title": "Page",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "author": {
+      "title": "Author",
+      "type": "string"
+    },
+    "fonts": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Fonts",
+      "type": "object"
+    },
+    "height": {
+      "const": 1080,
+      "default": 1080,
+      "title": "Height",
+      "type": "integer"
+    },
+    "images": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Images",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slides": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "title": "Slides",
+      "type": "array"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "width": {
+      "const": 1920,
+      "default": 1920,
+      "title": "Width",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "title",
+    "author",
+    "slides"
+  ],
+  "title": "IR",
+  "type": "object"
+}
