@@ -229,7 +229,10 @@ class Layout:
         band = rect(s.margin, 980, width, 72)
         left, right = split(band, True, [2, 3], s.gap) if label and note else (band, band)
         if label:
-            self.text(label, left, s.caption, bold=True)
+            color = brand.classification_color
+            if self.page.background == s.foreground:
+                color = brand.classification_color_on_foreground or color
+            self.text(label, left, s.caption, bold=True, color=color)
         if note:
             self.text(note, right, s.caption, color=self.dim)
         return min(1080 - s.margin, band.y - s.gap)

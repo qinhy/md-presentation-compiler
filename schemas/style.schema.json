@@ -8,6 +8,32 @@
           "title": "Classification",
           "type": "string"
         },
+        "classification_color": {
+          "anyOf": [
+            {
+              "pattern": "^#[a-fA-F0-9]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classification Color"
+        },
+        "classification_color_on_foreground": {
+          "anyOf": [
+            {
+              "pattern": "^#[a-fA-F0-9]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classification Color On Foreground"
+        },
         "company": {
           "default": "",
           "title": "Company",

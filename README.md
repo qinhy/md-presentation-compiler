@@ -43,6 +43,8 @@ branding:
   company: Northline
   logo: assets/northline.png
   classification: CONFIDENTIAL
+  classification_color: "#C51627"
+  classification_color_on_foreground: "#FF6868"
   footer: Executive review  /  Q2 2026
 ```
 

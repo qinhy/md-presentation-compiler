@@ -99,6 +99,8 @@ class Branding(Model):
     logo: str = ""
     logo_on_foreground: str = ""
     classification: str = ""
+    classification_color: Color | None = None
+    classification_color_on_foreground: Color | None = None
     footer: str = ""
 
 

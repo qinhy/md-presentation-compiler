@@ -261,6 +261,8 @@ def test_branding(source):
         "  logo: normal.png\n"
         "  logo_on_foreground: inverse.png\n"
         "  classification: CONFIDENTIAL\n"
+        '  classification_color: "#C51627"\n'
+        '  classification_color_on_foreground: "#FF6868"\n'
         "  footer: Q2 review\n"
     )
     for name, color in [("normal", "blue"), ("inverse", "white")]:
@@ -270,6 +272,8 @@ def test_branding(source):
     assert ir.slides[0].elements[0].asset != ir.slides[1].elements[0].asset
     for page in ir.slides:
         logo = page.elements[0]
+        label = next(e for e in page.elements if e.lines == ["CONFIDENTIAL"])
+        assert label.color == ("#FF6868" if page is ir.slides[0] else "#C51627")
         assert logo.type == "image" and logo.bounds.w == 2 * logo.bounds.h
         assert all(e.bounds.y + e.bounds.h <= 980 for e in page.elements if e.source)
     html = (root / "dist/web/index.html").read_text(encoding="utf-8")
