@@ -22,8 +22,9 @@ class Model(BaseModel):
 
 class Block(Model):
     id: Key
-    kind: Literal["heading", "text", "list", "image", "table", "code"]
+    kind: Literal["heading", "text", "list", "image", "table", "code", "quote", "notes"]
     text: str = ""
+    cite: str = ""
     items: list[str] = []
     cells: list[list[str]] = []
     asset: str = ""
@@ -53,17 +54,20 @@ class Node(Model):
         "table",
         "metrics",
         "code",
+        "quote",
+        "chart",
     ]
     source: Key | None = None
     children: list["Node"] = []
     ratios: list[PositiveFloat] = []
     gap: Literal["small", "medium", "large"] = "medium"
+    align: Literal["start", "center", "end"] | None = None
 
     @model_validator(mode="after")
     def structure(self):
         if self.type in ("row", "column"):
-            if not self.children or self.source is not None:
-                raise ValueError("Containers require children and no source")
+            if not self.children or self.source is not None or self.align:
+                raise ValueError("Containers require children and no source or align")
             if self.ratios and len(self.ratios) != len(self.children):
                 raise ValueError("Specify one ratio per child")
         elif self.source is None or self.children or self.ratios:
@@ -82,10 +86,14 @@ class Slide(Model):
         "image_feature",
         "metric_grid",
         "data_table",
+        "section",
+        "quote",
+        "chart",
         "custom",
     ]
     intent: str = ""
     layout: Node
+    notes: list[Key] = []
 
 
 class Plan(Model):
@@ -162,6 +170,7 @@ class Page(Model):
     id: Key
     background: Color
     elements: list[Element]
+    notes: str = ""
 
 
 class IR(Model):

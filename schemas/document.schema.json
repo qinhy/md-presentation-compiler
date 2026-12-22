@@ -23,6 +23,11 @@
           "title": "Cells",
           "type": "array"
         },
+        "cite": {
+          "default": "",
+          "title": "Cite",
+          "type": "string"
+        },
         "id": {
           "pattern": "^[\\w.-]+$",
           "title": "Id",
@@ -43,7 +48,9 @@
             "list",
             "image",
             "table",
-            "code"
+            "code",
+            "quote",
+            "notes"
           ],
           "title": "Kind",
           "type": "string"

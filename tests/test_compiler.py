@@ -10,9 +10,10 @@ from pptx import Presentation
 from presentation import layout, powerpoint
 from presentation.cli import main
 from presentation.compiler import SCHEMAS, Project, dump
-from presentation.models import Node, Rules
+from presentation.models import Node, Rules, Style
 from presentation.planner import plan, validate
 from presentation.source import parse
+from presentation.typography import Faces, wrap
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -302,3 +303,121 @@ def test_missing_logo(source):
     (source.parent / "style.yaml").write_text("branding:\n  logo: ../outside.png\n")
     with pytest.raises(ValueError, match="outside project"):
         Project(source).compile()
+
+
+RICH = """# Review
+
+> “Routes finish earlier.”
+>
+> — Supervisor, Kobe
+
+```notes
+Say hello.
+```
+
+## Trend
+
+| Month | 2025 | 2026 |
+| --- | --- | --- |
+| Jan | 89.1% | 92.8% |
+| Feb | 1,204 | 0 |
+
+```yaml
+depot: kobe
+```
+
+```notes
+Point at February.
+```
+"""
+
+
+def test_quote_notes_and_chart(tmp_path):
+    source = tmp_path / "content.md"
+    source.write_text(RICH, encoding="utf-8")
+    doc = parse(source.read_bytes())
+    quote = next(b for b in doc.blocks if b.kind == "quote")
+    assert quote.text == "“Routes finish earlier.”" and quote.cite == "— Supervisor, Kobe"
+    p = plan(doc)
+    # The table and the code block plan as separate slides; notes follow the last one.
+    assert [len(s.notes) for s in p.slides] == [1, 0, 1]
+    trend = p.slides[1]
+    trend.component = "chart"
+    trend.layout.children[1].type = "chart"
+    job = Project(source)
+    job.planfile.write_bytes(dump(p))
+    ir = job.build()
+    assert [page.notes for page in ir.slides] == ["Say hello.", "", "Point at February."]
+    chart = [e for e in ir.slides[1].elements if e.source and e.source.startswith("trend.table")]
+    bars = [e for e in chart if e.type == "rectangle"]
+    # Two legend keys, one baseline, three non-zero bars; the zero value draws no bar.
+    assert len(bars) == 6
+    labels = {line for e in chart for line in e.lines}
+    assert {"89.1%", "92.8%", "1,204", "0", "Jan", "Feb", "2025", "2026"} <= labels
+    accent = [e for e in ir.slides[0].elements if e.type == "rectangle" and e.source]
+    assert accent and accent[0].source == quote.id
+    code = next(e for e in ir.slides[2].elements if e.lines == ["depot: kobe"])
+    assert any(e.type == "rectangle" and e.source == code.source for e in ir.slides[2].elements)
+    deck = Presentation(str(tmp_path / "dist/presentation.pptx"))
+    assert deck.slides[2].notes_slide.notes_text_frame.text == "Point at February."
+    assert not deck.slides[1].has_notes_slide
+    html = (tmp_path / "dist/web/index.html").read_text(encoding="utf-8")
+    assert '<aside class="notes">Say hello.</aside>' in html
+    check = Project(source)
+    check.build(verify_only=True)
+    assert check.log[-2:] == ["web: verified", "pptx: verified"]
+
+
+@pytest.mark.parametrize("change", ["leaf", "drop", "not_notes", "bad_value", "series"])
+def test_rich_plan_errors(tmp_path, change):
+    source = tmp_path / "content.md"
+    source.write_text(RICH, encoding="utf-8")
+    if change == "bad_value":
+        source.write_text(RICH.replace("1,204", "n/a"), encoding="utf-8")
+    elif change == "series":
+        wide = RICH.replace(" 2026 |", " 2026 | a | b |").replace("| --- | --- | --- |", "| --- | --- | --- | --- | --- |")
+        source.write_text(wide.replace("92.8% |", "92.8% | 1 | 2 |").replace("| 0 |", "| 0 | 1 | 2 |"), encoding="utf-8")
+    p = plan(parse(source.read_bytes()))
+    table = p.slides[1].layout.children[1]
+    table.type = "chart"
+    if change == "leaf":
+        p.slides[0].layout.children.append(Node(type="text", source=p.slides[0].notes[0]))
+    elif change == "drop":
+        p.slides[2].notes = []
+    elif change == "not_notes":
+        p.slides[2].notes = [table.source]
+    Project(source).planfile.write_bytes(dump(p))
+    with pytest.raises(ValueError):
+        Project(source).compile()
+
+
+def test_notes_need_content():
+    with pytest.raises(ValueError, match="slide content first"):
+        parse(b"```notes\nToo early\n```\n\n# Title")
+
+
+def test_japanese_line_breaking():
+    face = layout.font(Faces(ROOT, Style()).cjk, 40)
+    text = "「積み込み順がルート順と一致したので、出発が平均20分早くなりました。」"
+    for width in range(160, 700, 37):
+        lines = wrap(text, face, width)
+        assert "".join(lines) == text
+        assert not any(line[0] in "、。」ー" for line in lines[1:])
+        assert not any(line[-1] == "「" for line in lines[:-1])
+
+
+def test_route_rollout_example(tmp_path):
+    shutil.copytree(ROOT / "examples/route-rollout", tmp_path / "deck",
+                    ignore=shutil.ignore_patterns("build", "dist"))
+    job = Project(tmp_path / "deck/content.md")
+    ir = job.build()
+    assert len(ir.slides) == 19
+    assert sum(1 for page in ir.slides if page.notes) == 13
+    text = " ".join(
+        line
+        for page in ir.slides
+        for e in page.elements
+        for line in e.lines + [x for row in e.cells for cell in row for x in cell]
+    )
+    for original in ("96.4%", "12,480", "97.6%", "391", "¥48M", "−13%"):
+        assert original in text

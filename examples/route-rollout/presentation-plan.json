@@ -1,0 +1,703 @@
+{
+  "schema_version": "1.0",
+  "source_hash": "cbd32c8ef8dabe2fb380e4f559aacafe5303de278349cc14ea19eb99d94976ef",
+  "slides": [
+    {
+      "id": "cover",
+      "component": "cover",
+      "intent": "Open on the decision context.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "cover.heading"
+          },
+          {
+            "type": "text",
+            "source": "cover.text.93bfcc758de7"
+          }
+        ],
+        "ratios": [
+          2,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "cover.notes.02c2096af6d3"
+      ]
+    },
+    {
+      "id": "agenda",
+      "component": "bullet_points",
+      "intent": "Four parts that mirror the section dividers.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "agenda.heading"
+          },
+          {
+            "type": "list",
+            "source": "agenda.list.5c25b7bbe834"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "agenda.notes.0af136c6d0b2"
+      ]
+    },
+    {
+      "id": "part-results",
+      "component": "section",
+      "intent": "Divider one.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "part-results.heading"
+          },
+          {
+            "type": "text",
+            "source": "part-results.text.e103a0dc1949"
+          }
+        ],
+        "ratios": [
+          2,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    },
+    {
+      "id": "headline",
+      "component": "metric_grid",
+      "intent": "Lead with four results the committee remembers.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "headline.heading"
+          },
+          {
+            "type": "metrics",
+            "source": "headline.table.7c1d692bc87d"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "headline.notes.db962fb32b00"
+      ]
+    },
+    {
+      "id": "on-time",
+      "component": "chart",
+      "intent": "Two series show that the gain is not seasonal.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "on-time.heading"
+          },
+          {
+            "type": "chart",
+            "source": "on-time.table.66f2b1729953"
+          },
+          {
+            "type": "text",
+            "source": "on-time.text.02eef14f1d6b"
+          }
+        ],
+        "ratios": [
+          13,
+          72,
+          15
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "on-time.notes.b301ce7f21e1"
+      ]
+    },
+    {
+      "id": "savings",
+      "component": "custom",
+      "intent": "Single-series chart with the explanation beside it.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "savings.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "chart",
+                "source": "savings.table.cca218b7796b"
+              },
+              {
+                "type": "list",
+                "source": "savings.list.aa625408a2c0"
+              }
+            ],
+            "ratios": [
+              3,
+              2
+            ],
+            "gap": "large"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "savings.notes.3f7a093e26f2"
+      ]
+    },
+    {
+      "id": "regions",
+      "component": "data_table",
+      "intent": "Native table so finance can copy values.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "regions.heading"
+          },
+          {
+            "type": "table",
+            "source": "regions.table.38611ab46333"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "regions.notes.13fa119c2afe"
+      ]
+    },
+    {
+      "id": "part-how",
+      "component": "section",
+      "intent": "Divider two.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "part-how.heading"
+          },
+          {
+            "type": "text",
+            "source": "part-how.text.01eda2df2140"
+          }
+        ],
+        "ratios": [
+          2,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    },
+    {
+      "id": "compare",
+      "component": "two_columns",
+      "intent": "Contrast the evening routine before and after.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "compare.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "before.heading"
+                  },
+                  {
+                    "type": "list",
+                    "source": "before.list.88ecfae7ad3c"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  4
+                ],
+                "gap": "medium"
+              },
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "after.heading"
+                  },
+                  {
+                    "type": "list",
+                    "source": "after.list.b97ffc03cfa8"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  4
+                ],
+                "gap": "medium"
+              }
+            ],
+            "ratios": [
+              1,
+              1
+            ],
+            "gap": "large"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "after.notes.9eabc1b6ee2c"
+      ]
+    },
+    {
+      "id": "map",
+      "component": "image_feature",
+      "intent": "The map carries the slide; text explains how to read it.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "map.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "image",
+                "source": "map.image.9dc1b98fab19"
+              },
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "text",
+                    "source": "map.text.547dbb6f9b64"
+                  },
+                  {
+                    "type": "text",
+                    "source": "map.text.898cbb4e2d68"
+                  }
+                ],
+                "ratios": [
+                  3,
+                  2
+                ],
+                "gap": "medium"
+              }
+            ],
+            "ratios": [
+              3,
+              2
+            ],
+            "gap": "large"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "map.notes.412f38e1ff9e"
+      ]
+    },
+    {
+      "id": "config",
+      "component": "custom",
+      "intent": "Show the rule file next to why it matters.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "config.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "code",
+                "source": "config.code.157185983720"
+              },
+              {
+                "type": "list",
+                "source": "config.list.7c7d02f30ad1"
+              }
+            ],
+            "ratios": [
+              11,
+              9
+            ],
+            "gap": "large"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "config.notes.85ade134c1ae"
+      ]
+    },
+    {
+      "id": "part-voices",
+      "component": "section",
+      "intent": "Divider three.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "part-voices.heading"
+          },
+          {
+            "type": "text",
+            "source": "part-voices.text.0a9b8d13324f"
+          }
+        ],
+        "ratios": [
+          2,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    },
+    {
+      "id": "voice",
+      "component": "quote",
+      "intent": "One strong quote, no competing content.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "voice.heading"
+          },
+          {
+            "type": "quote",
+            "source": "voice.quote.9f4eb22942a3"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "voice.notes.08903eb1c023"
+      ]
+    },
+    {
+      "id": "osaka",
+      "component": "custom",
+      "intent": "Japanese quote and requests in the team's own words.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "osaka.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "quote",
+                "source": "osaka.quote.83432af9e5a1"
+              },
+              {
+                "type": "list",
+                "source": "osaka.list.6d894bc7a2fd"
+              }
+            ],
+            "ratios": [
+              1,
+              1
+            ],
+            "gap": "large"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "osaka.notes.1677d77715c4"
+      ]
+    },
+    {
+      "id": "part-next",
+      "component": "section",
+      "intent": "Divider four.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "part-next.heading"
+          },
+          {
+            "type": "text",
+            "source": "part-next.text.e07752c2bee3"
+          }
+        ],
+        "ratios": [
+          2,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    },
+    {
+      "id": "timeline",
+      "component": "custom",
+      "intent": "Four milestones read left to right.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "timeline.heading"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "jul.heading"
+                  },
+                  {
+                    "type": "text",
+                    "source": "jul.text.2104fbb7c002",
+                    "align": "start"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  2
+                ],
+                "gap": "small"
+              },
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "aug.heading"
+                  },
+                  {
+                    "type": "text",
+                    "source": "aug.text.806b9512fc47",
+                    "align": "start"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  2
+                ],
+                "gap": "small"
+              },
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "sep.heading"
+                  },
+                  {
+                    "type": "text",
+                    "source": "sep.text.e9653494f638",
+                    "align": "start"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  2
+                ],
+                "gap": "small"
+              },
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "heading",
+                    "source": "q4.heading"
+                  },
+                  {
+                    "type": "text",
+                    "source": "q4.text.304991965eb3",
+                    "align": "start"
+                  }
+                ],
+                "ratios": [
+                  1,
+                  2
+                ],
+                "gap": "small"
+              }
+            ],
+            "ratios": [],
+            "gap": "medium"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "q4.notes.7cd6cdd28b7c"
+      ]
+    },
+    {
+      "id": "risks",
+      "component": "data_table",
+      "intent": "Risks with owners' mitigations.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "risks.heading"
+          },
+          {
+            "type": "table",
+            "source": "risks.table.5179c22843c1"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    },
+    {
+      "id": "decision",
+      "component": "custom",
+      "intent": "The ask, then the three actions.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "heading",
+            "source": "decision.heading"
+          },
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "text",
+                "source": "decision.text.0c66ed16133d"
+              },
+              {
+                "type": "list",
+                "source": "decision.list.65b374374c92"
+              }
+            ],
+            "ratios": [
+              1,
+              3
+            ],
+            "gap": "medium"
+          }
+        ],
+        "ratios": [
+          18,
+          82
+        ],
+        "gap": "medium"
+      },
+      "notes": [
+        "decision.notes.071e342587df"
+      ]
+    },
+    {
+      "id": "close",
+      "component": "cover",
+      "intent": "Close and invite questions.",
+      "layout": {
+        "type": "column",
+        "children": [
+          {
+            "type": "title",
+            "source": "close.heading"
+          },
+          {
+            "type": "text",
+            "source": "close.text.6f356ed52f4f"
+          },
+          {
+            "type": "text",
+            "source": "close.text.b431476847a9"
+          }
+        ],
+        "ratios": [
+          2,
+          1,
+          1
+        ],
+        "gap": "medium"
+      },
+      "notes": []
+    }
+  ]
+}

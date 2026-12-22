@@ -1,0 +1,21 @@
+schema_version: "1.0"
+background: "#F6F5F1"
+foreground: "#1A2238"
+accent: "#E4572E"
+muted: "#55607A"
+title: 112
+heading: 64
+body: 38
+caption: 28
+margin: 96
+gap: 36
+line_height: 1.3
+slide_numbers: true
+branding:
+  company: Kestrel Freight
+  logo: assets/kestrel.png
+  logo_on_foreground: assets/kestrel-light.png
+  classification: INTERNAL
+  classification_color: "#B42318"
+  classification_color_on_foreground: "#FF8A7A"
+  footer: Steering committee  /  H1 2026 review  /  Fictional data

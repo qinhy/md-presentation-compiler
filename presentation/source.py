@@ -161,12 +161,34 @@ def parse(data: bytes):
             if len(cells) < 2:
                 raise ValueError(f"Table needs data at line {line}")
             add("table", line, cells=cells)
+        elif t.type == "blockquote_open":
+            paragraphs = []
+            for child in tokens[i + 1 :]:
+                if child.level == 0:
+                    break
+                if child.type == "inline":
+                    paragraphs.append(inline(child))
+                elif child.type not in ("paragraph_open", "paragraph_close"):
+                    raise ValueError(f"Use plain paragraphs in a quote at line {line}")
+            cite = ""
+            if len(paragraphs) > 1 and re.match(r"^(—|–|--)\s*", paragraphs[-1]):
+                cite = "— " + re.sub(r"^(—|–|--)\s*", "", paragraphs.pop())
+            if not paragraphs:
+                raise ValueError(f"Empty quote at line {line}")
+            add("quote", line, text="\n".join(paragraphs), cite=cite)
+        elif t.type == "fence" and t.info.strip() == "notes":
+            text = t.content.strip()
+            if not text:
+                raise ValueError(f"Empty speaker notes at line {line}")
+            add("notes", line, text=text)
         elif t.type in ("fence", "code_block"):
             add("code", line, text=t.content.rstrip("\n").expandtabs(4))
         else:
             raise ValueError(f"Unsupported {t.type} at line {line}")
-    if not blocks:
+    if not any(b.kind != "notes" for b in blocks):
         raise ValueError("No slide content")
+    if blocks[0].kind == "notes":
+        raise ValueError(f"Speaker notes at line {blocks[0].line} need slide content first")
     if "title" in meta and not any(
         b.kind == "heading" and b.level == 1 for b in blocks
     ):

@@ -17,7 +17,11 @@ jobs:
       - run: python -m pytest -q
       - run: mdpres build
       - run: mdpres validate
-      - run: mdpres build examples/retinaface/content.md
+      - run: |
+          for deck in examples/*/content.md; do
+            mdpres build "$deck"
+            mdpres validate "$deck"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: demo-${{ matrix.python }}

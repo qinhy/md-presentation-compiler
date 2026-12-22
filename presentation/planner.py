@@ -61,7 +61,11 @@ def compose(blocks, number):
 
 def plan(doc: Document):
     groups = []
+    notes = []
     for b in doc.blocks:
+        if b.kind == "notes":
+            notes[-1].append(b.id)
+            continue
         body = [x for x in groups[-1] if x.kind != "heading"] if groups else []
         split = bool(body) and (
             len(body) >= 3
@@ -78,11 +82,12 @@ def plan(doc: Document):
             or groups[-1][-1].boundary != b.boundary
         ):
             groups.append([])
+            notes.append([])
         groups[-1].append(b)
-    return Plan(
-        source_hash=doc.source_hash,
-        slides=[compose(g, i) for i, g in enumerate(groups, 1)],
-    )
+    slides = [compose(g, i) for i, g in enumerate(groups, 1)]
+    for slide, ids in zip(slides, notes):
+        slide.notes = ids
+    return Plan(source_hash=doc.source_hash, slides=slides)
 
 
 def validate(doc: Document, p: Plan, rules: Rules):
@@ -106,10 +111,12 @@ def validate(doc: Document, p: Plan, rules: Rules):
             if node.source not in blocks:
                 raise ValueError(f"Unknown source {node.source}")
             b = blocks[node.source]
-            if b.kind != {"metrics": "table", "title": "heading"}.get(
+            if b.kind != {"metrics": "table", "chart": "table", "title": "heading"}.get(
                 node.type, node.type
             ):
                 raise ValueError(f"{node.type} cannot display {b.id}")
+            if node.type == "chart" and not 2 <= len(b.cells[0]) <= 4:
+                raise ValueError(f"Chart {b.id} needs a label column and one to three series")
             if node.type == "metrics" and not (
                 len(b.cells[0]) == 2 and 2 <= len(b.cells) <= 5
             ):
@@ -120,6 +127,10 @@ def validate(doc: Document, p: Plan, rules: Rules):
             yield b.boundary
 
     for s in p.slides:
+        for key in s.notes:
+            if key not in blocks or blocks[key].kind != "notes":
+                raise ValueError(f"{s.id} notes must reference speaker notes, not {key}")
+            seen[key] += 1
         boundaries = set(walk(s.layout, 1))
         if len(boundaries) != 1 or min(boundaries) < last:
             raise ValueError(f"{s.id} crosses a forced break")

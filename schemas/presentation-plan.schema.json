@@ -3,6 +3,23 @@
     "Node": {
       "additionalProperties": false,
       "properties": {
+        "align": {
+          "anyOf": [
+            {
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Align"
+        },
         "children": {
           "default": [],
           "items": {
@@ -54,7 +71,9 @@
             "image",
             "table",
             "metrics",
-            "code"
+            "code",
+            "quote",
+            "chart"
           ],
           "title": "Type",
           "type": "string"
@@ -77,6 +96,9 @@
             "image_feature",
             "metric_grid",
             "data_table",
+            "section",
+            "quote",
+            "chart",
             "custom"
           ],
           "title": "Component",
@@ -94,6 +116,15 @@
         },
         "layout": {
           "$ref": "#/$defs/Node"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "pattern": "^[\\w.-]+$",
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
         }
       },
       "required": [

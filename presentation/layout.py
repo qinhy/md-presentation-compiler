@@ -1,5 +1,6 @@
 """Resolve compositions to non-overlapping absolute bounds and explicit lines."""
 
+import re
 from io import BytesIO
 from itertools import combinations
 from math import ceil
@@ -31,6 +32,17 @@ def split(b, horizontal, weights, gap):
             else rect(b.x, b.y + off, b.w, end - start)
         )
         start = end
+
+
+def number(cell):
+    """Read the first numeric value in a cell. The cell keeps its original label."""
+    match = re.search(r"-?\d[\d,]*(?:\.\d+)?", cell)
+    if not match:
+        raise ValueError(f"Chart value needs a number: {cell!r}")
+    value = float(match[0].replace(",", ""))
+    if value < 0:
+        raise ValueError(f"Chart values must not be negative: {cell!r}")
+    return value
 
 
 def contrast(a, b):
@@ -172,6 +184,85 @@ class Layout:
             self.text(value, top, self.s.title, src.id, True, align="end")
             self.text(key, bottom, self.s.body, src.id, align="start")
 
+    def label(self, txt, centre, y, h, limit, size, source, color=None):
+        """Place a single line of text centred on x within at most limit units."""
+        path, _, _ = self.faces.choose(txt, False)
+        for pt in range(size, self.rules.min_font - 1, -1):
+            w = ceil(font(path, pt).getlength(txt) / 0.95) + 2
+            if w <= limit:
+                self.text(txt, rect(centre - w // 2, y, w, h), pt, source, color=color)
+                return
+        raise ValueError(f"Chart label too wide at {source}: {txt!r}")
+
+    def quote(self, src, b):
+        bar, inset = 12, 48
+        body = rect(b.x + inset, b.y, b.w - inset, b.h)
+        first = len(self.page.elements)
+        if src.cite:
+            words, cite = split(body, False, [4, 1], round(self.s.gap * 0.5))
+            self.text(src.text, words, self.s.heading, src.id, align="end")
+            self.text(src.cite, cite, self.s.caption, src.id, True, self.dim, "start")
+        else:
+            self.text(src.text, body, self.s.heading, src.id)
+        placed = [e.bounds for e in self.page.elements[first:]]
+        top = min(e.y for e in placed)
+        bottom = max(e.y + e.h for e in placed)
+        self.add("rectangle", rect(b.x, top, bar, bottom - top), src.id, color=self.s.accent)
+
+    def code(self, src, b, align):
+        inset = 40
+        first = len(self.page.elements)
+        self.text(src.text, rect(b.x + inset, b.y, b.w - inset, b.h), self.s.body, src.id, align=align)
+        placed = self.page.elements[first].bounds
+        self.add("rectangle", rect(b.x, placed.y, 6, placed.h), src.id, color=self.s.muted)
+
+    def chart(self, src, b):
+        """Resolve a table to editable bars, a baseline and direct value labels."""
+        head, rows = src.cells[0], src.cells[1:]
+        series = head[1:]
+        values = [[number(c) for c in row[1:]] for row in rows]
+        top = max(max(v) for v in values)
+        if top <= 0:
+            raise ValueError(f"Chart {src.id} needs a positive value")
+        colors = [self.s.accent, self.ink, self.s.muted][: len(series)]
+        size = self.s.caption
+        line = ceil(size * self.s.line_height) + ceil(0.12 * size)
+        band = line + 8
+        if b.h < 7 * band:
+            raise ValueError(f"Chart area too small at {src.id}. Enlarge its cell")
+        legend, plot, names = split(b, False, [band, b.h - 3 * band, 2 * band], 0)
+        plot = rect(plot.x, plot.y + 24, plot.w, plot.h - 48)
+        x = legend.x
+        for name, color in zip(series, colors):
+            path, _, _ = self.faces.choose(name, False)
+            w = min(ceil(font(path, size).getlength(name) / 0.95) + 2, legend.x + legend.w - x - 40)
+            if w <= 0:
+                raise ValueError(f"Chart legend too wide at {src.id}")
+            self.add("rectangle", rect(x, legend.y + (band - 24) // 2, 24, 24), src.id, color=color)
+            self.text(name, rect(x + 40, legend.y, w, band), size, src.id, color=self.dim)
+            x += 40 + w + 2 * self.s.gap
+        base = plot.y + plot.h - 3
+        self.add("rectangle", rect(plot.x, base, plot.w, 3), src.id, color=self.dim)
+        reach = plot.h - 3 - band
+        slots = list(split(plot, True, [1] * len(rows), 0))
+        for slot, row, nums in zip(slots, rows, values):
+            group = round(slot.w * (0.62 if len(series) == 1 else 0.8))
+            left = slot.x + (slot.w - group) // 2
+            for j, sub in enumerate(split(rect(left, slot.y, group, slot.h), True, [1] * len(series), 0)):
+                inner = sub.w - (10 if len(series) > 1 else 0)
+                height = round(reach * nums[j] / top)
+                if height >= 1:
+                    self.add("rectangle", rect(sub.x, base - height, inner, height), src.id, color=colors[j])
+                centre = sub.x + inner // 2
+                limit = sub.w if len(series) > 1 else slot.w
+                self.label(row[j + 1], centre, base - height - band, band, limit, size, src.id)
+        for slot, row in zip(split(names, True, [1] * len(rows), 0), rows):
+            path, _, _ = self.faces.choose(row[0], False)
+            if font(path, size).getlength(row[0]) / 0.95 + 2 <= slot.w - 12:
+                self.label(row[0], slot.x + slot.w // 2, slot.y + 8, band, slot.w - 12, size, src.id, self.dim)
+            else:
+                self.text(row[0], rect(slot.x + 6, slot.y + 8, slot.w - 12, names.h - 8), size, src.id, color=self.dim, align="start")
+
     def image(self, asset, b, alt, source=None):
         with Image.open(local(self.root, asset)) as original:
             if original.format not in {"JPEG", "PNG", "WEBP"}:
@@ -206,17 +297,20 @@ class Layout:
         src = self.blocks[n.source]
         if n.type == "image":
             self.image(src.asset, b, src.text, src.id)
-        elif n.type in ("table", "metrics"):
+        elif n.type in ("table", "metrics", "quote", "chart"):
             getattr(self, n.type)(src, b)
         elif n.type == "list":
             for item, slot in zip(src.items, split(b, False, [1] * len(src.items), 14)):
-                self.text(item, slot, self.s.body, src.id)
+                self.text(item, slot, self.s.body, src.id, align=n.align or "center")
         else:
             heading = n.type in ("heading", "title")
             size = getattr(self.s, n.type, self.s.body)
-            align = (
+            align = n.align or (
                 "end" if n.type == "title" else ("start" if self.cover else "center")
             )
+            if n.type == "code":
+                self.code(src, b, align)
+                return
             self.text(src.text, b, size, src.id, heading, align=align)
 
     def footer(self, index, total):
@@ -252,13 +346,18 @@ class Layout:
         s = self.s
         m = s.margin
         for i, slide in enumerate(plan.slides, 1):
-            self.cover = slide.component == "cover"
+            self.cover = slide.component in ("cover", "section")
             dark = self.cover or slide.component == "metric_grid"
             bg, self.ink = (
                 (s.foreground, s.background) if dark else (s.background, s.foreground)
             )
             self.dim = self.ink if dark else s.muted
-            self.page = Page(id=slide.id, background=bg, elements=[])
+            self.page = Page(
+                id=slide.id,
+                background=bg,
+                elements=[],
+                notes="\n\n".join(self.blocks[k].text for k in slide.notes),
+            )
             self.ir.slides.append(self.page)
             brand = s.branding
             logo = (brand.logo_on_foreground if dark else "") or brand.logo

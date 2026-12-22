@@ -95,6 +95,8 @@ def render(ir, resources):
         slide = ppt.slides.add_slide(ppt.slide_layouts[6])
         slide.name = page.id
         paint(slide.background.fill, page.background)
+        if page.notes:
+            slide.notes_slide.notes_text_frame.text = page.notes
         for e in page.elements:
             b = e.bounds
             pos = [emu(n) for n in (b.x, b.y, b.w, b.h)]
@@ -123,6 +125,9 @@ def verify(ir, payload):
     if [s.name for s in ppt.slides] != [s.id for s in ir.slides]:
         raise ValueError("PPTX slide mismatch")
     for page, slide in zip(ir.slides, ppt.slides):
+        notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
+        if notes != page.notes:
+            raise ValueError(f"Speaker notes mismatch: {page.id}")
         if len(page.elements) != len(slide.shapes):
             raise ValueError(f"Shape count mismatch: {page.id}")
         for e, obj in zip(page.elements, slide.shapes):

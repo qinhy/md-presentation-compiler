@@ -73,14 +73,20 @@ class Faces:
             )
 
 
+CJK = "\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef"
+# Japanese line-breaking rules: these never start a line, so they join the previous character.
+CLOSE = re.escape("、。，．・：；？！」』）】〕〉》］｝ーゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ")
+# Opening brackets never end a line, so they join the next character.
+OPEN = re.escape("「『（【〔〈《［｛")
+TOKENS = re.compile(rf"\s+|[{OPEN}]*[{CJK}][{CLOSE}]*|[^\s{CJK}]+[{CLOSE}]*")
+
+
 def wrap(text, face, width):
     """Keep explicit line breaks and break long words at character boundaries."""
     out = []
     for part in text.split("\n"):
         line = ""
-        for word in re.findall(
-            r"\s+|[\u2e80-\u9fff\uf900-\ufaff]|[^\s\u2e80-\u9fff\uf900-\ufaff]+", part
-        ):
+        for word in TOKENS.findall(part):
             if face.getlength(line + word) <= width:
                 line += word
                 continue

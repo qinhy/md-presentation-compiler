@@ -184,6 +184,11 @@
           "pattern": "^[\\w.-]+$",
           "title": "Id",
           "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
         }
       },
       "required": [

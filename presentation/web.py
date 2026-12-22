@@ -65,6 +65,8 @@ def render(ir, resources):
                         f'<tr style="height:{e.heights[i]}px">{"".join(cells)}</tr>'
                     )
                 parts.append(f'<table {attr} style="{style}">{"".join(rows)}</table>')
+        if slide.notes:
+            parts.append(f'<aside class="notes">{escape(slide.notes)}</aside>')
         pages.append(
             f'<section data-slide-id="{slide.id}" data-background-color="{slide.background}" style="background:{slide.background}">{"".join(parts)}</section>'
         )

@@ -34,6 +34,8 @@ The [binary search tutorial](examples/binary-search/content.md) walks through a 
 
 The [business example](examples/business/content.md) uses fictional pilot data and a reusable company theme. Run `mdpres build examples/business/content.md` and `mdpres validate examples/business/content.md`.
 
+The [route rollout review](examples/route-rollout/content.md) is a full 19-slide steering-committee deck with fictional data. It uses every component in one hand-edited plan. The deck includes a cover, an agenda, section dividers and a metric grid. It also has a two-series and a single-series bar chart, a native table, a before-and-after comparison, an image with commentary, a code block, two quotes (one in Japanese), a four-step timeline and a closing slide. Thirteen slides carry speaker notes, and both logos, a classification label and a footer are set. Run `mdpres build examples/route-rollout/content.md` and `mdpres validate examples/route-rollout/content.md`. To recreate its logo and route map, run `python tools/route_assets.py`.
+
 ## Company branding
 
 Copy the [business theme](examples/business/style.yaml) and its [logo](examples/business/assets/northline.png) into your deck folder, keeping the logo under `assets/`. Customize any of these optional fields in `style.yaml`.
@@ -78,7 +80,23 @@ Camera placement and inference time
 Repeat the run in the afternoon.
 ```
 
-Run `mdpres build path/to/content.md`. The first pair of delimiters encloses YAML front matter. Put blank lines around a later horizontal rule to force a slide break. Headings suggest slide boundaries. Keep paragraphs short. The compiler supports simple headings, paragraphs, flat lists, fenced code, pipe tables and standalone local PNG, JPEG or WebP images. Markdown emphasis and links retain their visible labels as plain text. Code is rendered as plain text. Raw HTML is escaped. Nested lists and block quotes are outside the supported dialect.
+Run `mdpres build path/to/content.md`. The first pair of delimiters encloses YAML front matter. Put blank lines around a later horizontal rule to force a slide break. Headings suggest slide boundaries. Keep paragraphs short. The compiler supports simple headings, paragraphs, flat lists, fenced code, pipe tables, block quotes and standalone local PNG, JPEG or WebP images. Markdown emphasis and links retain their visible labels as plain text. Code is rendered as plain text beside a marker bar. Raw HTML is escaped. Nested lists are outside the supported dialect.
+
+A block quote holds plain paragraphs. If its last paragraph starts with a dash (—, – or --), it becomes the attribution.
+
+```markdown
+> “Now I review the draft and go home.”
+>
+> — Depot supervisor, Kobe
+```
+
+A fenced block with the info string `notes` holds speaker notes for the slide it follows. Notes appear in the PowerPoint notes pane and as hidden notes in the HTML. They never appear on the slide.
+
+````markdown
+```notes
+Pause here for questions.
+```
+````
 
 ## Change the design
 
@@ -92,7 +110,20 @@ mdpres build
 mdpres validate
 ```
 
-The plan command creates presentation-plan.json. Edit it between plan and compile. Each source ID in build/document.json belongs to exactly one leaf. Use row and column containers with relative ratios, e.g. `[3, 2]`. See examples/retinaface/presentation-plan.json for a complete example. The inspect command prints the document as JSON.
+The plan command creates presentation-plan.json. Edit it between plan and compile. Each source ID in build/document.json belongs to exactly one leaf. Speaker notes are the exception: list their IDs in the slide's `notes` array instead. Use row and column containers with relative ratios, e.g. `[3, 2]`. See examples/retinaface/presentation-plan.json for a compact example and examples/route-rollout/presentation-plan.json for every leaf type. The inspect command prints the document as JSON.
+
+| Leaf | Source | Result |
+|---|---|---|
+| `title`, `heading`, `text` | heading or paragraph | Wrapped text |
+| `list` | list | One item per row |
+| `code` | fenced code | Text with a marker bar |
+| `quote` | block quote | Large text, an accent bar and the attribution |
+| `table` | table | Native PowerPoint table |
+| `metrics` | two-column table, 1–4 data rows | Large values over labels |
+| `chart` | table with 1–3 numeric series | Editable bars, legend, baseline and the original values as labels |
+| `image` | image | Picture scaled to fit |
+
+A chart reads the first number in each cell, so values such as `89.1%`, `1,204` or `$42k` work, and each label shows the cell's original text. Bars start at zero, and negative values are rejected. A leaf may set `align` to `start`, `center` or `end` to place its text within its cell. The `section` component draws a dark divider slide like the cover.
 
 When there is no saved plan, build replans automatically. A saved plan is protected against source changes. Reconcile its references and hash after reviewing the new document, or use `mdpres plan --force` to discard custom planning and regenerate. The separate `mdpres build --force` refreshes cached stages and leaves your plan intact.
 
@@ -122,8 +153,8 @@ The result is build/visual/comparison.png and a pair of PNGs per slide. Set CHRO
 
 ## Scope and deployment
 
-This release uses a fixed 16:9 canvas and strict content binding. A metric grid uses editable text boxes. A table leaf creates a native PowerPoint table. The compiler does not generate prose, embed desktop fonts in PPTX, create native charts, or import custom PowerPoint masters. If a block cannot fit, shorten or split it to keep the text readable.
+This release uses a fixed 16:9 canvas and strict content binding. A metric grid uses editable text boxes. A table leaf creates a native PowerPoint table. The compiler does not generate prose, embed desktop fonts in PPTX, or import custom PowerPoint masters. Charts are drawn as editable shapes, not native PowerPoint charts. The HTML keeps speaker notes in hidden `aside` elements. The Reveal.js notes window is not bundled. If a block cannot fit, shorten or split it to keep the text readable.
 
-The test workflow builds both examples. The optional GitHub Pages workflow runs only on manual dispatch after Pages is configured for GitHub Actions. It publishes dist/web from the root project. Review the deck for private content first.
+The test workflow builds and validates the root deck and every example. The optional GitHub Pages workflow runs only on manual dispatch after Pages is configured for GitHub Actions. It publishes dist/web from the root project. Review the deck for private content first.
 
 Read ARCHITECTURE.md for implementation details. Bundled assets include the Reveal.js 5.2.1 npm distribution under MIT and Noto fonts under the SIL Open Font License. See the license notices in presentation/vendor.
