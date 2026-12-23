@@ -13,4 +13,4 @@ Use Python 3.10 or newer. The project-local build-presentation instructions cove
 
 ## Compiler changes
 
-Keep all fitting and line breaking in layout and typography. Renderers consume the resolved IR. Add tests for behavior changes. Regenerate and commit schemas after editing models. Run `python -m pytest -q`, build both examples, then validate both. Avoid checking in caches, generated decks, or private source files.
+Keep all fitting and line breaking in layout and typography. Renderers consume the resolved IR. Add tests for behavior changes. Regenerate and commit schemas after editing models. Run `python -m pytest -q`, build every example, then validate each. Avoid checking in caches, generated decks, or private source files.

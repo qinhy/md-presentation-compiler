@@ -10,6 +10,7 @@ requires-python = ">=3.10"
 dependencies = [
   "markdown-it-py>=3,<5", "Pillow>=10,<14", "pydantic>=2.7,<3",
   "python-pptx>=1.0.2,<2", "PyYAML>=6,<7", "fonttools>=4.45,<5",
+  "numpy>=1.24,<3",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,7 @@ mdpres = "presentation.cli:main"
 packages = ["presentation","presentation.vendor"]
 
 [tool.setuptools.package-data]
+"presentation" = ["viewer.js"]
 "presentation.vendor" = ["*.css", "*.js", "*.ttf", "*.ttc", "*-LICENSE"]
 
 [tool.pytest.ini_options]

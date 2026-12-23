@@ -15,6 +15,13 @@
       "title": "Max Rows",
       "type": "integer"
     },
+    "max_vertices": {
+      "default": 300000,
+      "maximum": 2000000,
+      "minimum": 1000,
+      "title": "Max Vertices",
+      "type": "integer"
+    },
     "min_contrast": {
       "default": 4.5,
       "maximum": 21,

@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 from markdown_it import MarkdownIt
 
+from .geometry import UP, is_model
 from .models import Block, Document
 
 
@@ -124,7 +125,16 @@ def parse(data: bytes):
             content = tokens[i + 1]
             if len(content.children) == 1 and content.children[0].type == "image":
                 pic = content.children[0]
-                add("image", line, asset=pic.attrGet("src"), text=pic.content)
+                asset = pic.attrGet("src")
+                if is_model(asset):
+                    option = re.fullmatch(r"(?:up=(\S+))?", pic.attrGet("title") or "")
+                    if not option or (option[1] and option[1] not in UP):
+                        raise ValueError(
+                            f'Use a 3D title such as "up=y" ({", ".join(UP)}) at line {line}'
+                        )
+                    add("model", line, asset=asset, text=pic.content, up=option[1] or "")
+                else:
+                    add("image", line, asset=asset, text=pic.content)
             else:
                 add("text", line, text=inline(content))
         elif t.type in ("bullet_list_open", "ordered_list_open"):

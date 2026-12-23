@@ -78,6 +78,8 @@ class Project:
         self.shared = fingerprint(
             HERE / "compiler.py",
             HERE / "models.py",
+            HERE / "geometry.py",
+            version("numpy"),
             HERE / "source.py",
             version("pydantic"),
             version("PyYAML"),
@@ -153,7 +155,7 @@ class Project:
             ),
             validate,
         )
-        inputs = [local(self.root, b.asset) for b in doc.blocks if b.kind == "image"]
+        inputs = [local(self.root, b.asset) for b in doc.blocks if b.kind in ("image", "model")]
         for logo in (style.branding.logo, style.branding.logo_on_foreground):
             if logo:
                 inputs.append(local(self.root, logo))
@@ -197,7 +199,7 @@ class Project:
         ir = self.compile()
         assets = {
             k: (self.root / "build/resources" / k).read_bytes()
-            for k in [*ir.images, *ir.fonts.values()]
+            for k in [*ir.images, *ir.models, *ir.fonts.values()]
         }
         key = fingerprint(self.shared, ir.model_dump())
         for name in ["web", "pptx"] if target == "all" else [target]:
@@ -207,6 +209,7 @@ class Project:
                 task_key = fingerprint(
                     key,
                     HERE / "web.py",
+                    HERE / "viewer.js",
                     *sorted(VENDOR.glob("reveal.*")),
                     *sorted(VENDOR.glob("*-LICENSE")),
                 )

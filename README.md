@@ -36,6 +36,8 @@ The [business example](examples/business/content.md) uses fictional pilot data a
 
 The [route rollout review](examples/route-rollout/content.md) is a full 19-slide steering-committee deck with fictional data. It uses every component in one hand-edited plan. The deck includes a cover, an agenda, section dividers and a metric grid. It also has a two-series and a single-series bar chart, a native table, a before-and-after comparison, an image with commentary, a code block, two quotes (one in Japanese), a four-step timeline and a closing slide. Thirteen slides carry speaker notes, and both logos, a classification label and a footer are set. Run `mdpres build examples/route-rollout/content.md` and `mdpres validate examples/route-rollout/content.md`. To recreate its logo and route map, run `python tools/route_assets.py`.
 
+The [3D viewer example](examples/3d-viewer/content.md) shows a point cloud and two meshes in interactive windows. Run `mdpres build examples/3d-viewer/content.md`. To recreate its synthetic PCD, PLY and OBJ files, run `python tools/model_assets.py`.
+
 ## Company branding
 
 Copy the [business theme](examples/business/style.yaml) and its [logo](examples/business/assets/northline.png) into your deck folder, keeping the logo under `assets/`. Customize any of these optional fields in `style.yaml`.
@@ -98,6 +100,22 @@ Pause here for questions.
 ```
 ````
 
+### Interactive 3D files
+
+Place a local 3D file on a line by itself with the image syntax. The compiler supports PCD (text, binary and compressed), PLY (text and binary), OBJ and STL.
+
+```markdown
+![Scan of the test field](assets/field.pcd)
+
+![Gear housing](assets/housing.obj "up=z")
+```
+
+In the HTML, drag to rotate, right-drag or Shift-drag to pan, and scroll or pinch to zoom. Buttons spin the model, reset the view and open it full screen. The arrow keys still change slides after mouse use. Press Tab to focus the view, then use the arrow keys to rotate, + and - to zoom, 0 to reset and Escape to leave. The viewer needs WebGL2 and works offline. Without WebGL2, and in PowerPoint, the slide shows a still image of the opening view.
+
+PCD, PLY and STL files are read as Z-up and OBJ files as Y-up. Override this with a title such as `"up=-y"`. Vertex colors are used when present. Otherwise clouds are colored by height and meshes use the muted style color. Materials, textures, normals and glTF files are not supported.
+
+The HTML embeds the geometry, so anyone with the file can extract it. The view rule `max_vertices` (300,000 by default) limits its size. Larger clouds are thinned evenly, and the label shows the count, for example `300,000 of 1,000,000 points`. Larger meshes stop the build.
+
 ## Change the design
 
 Edit style.yaml for the palette, type sizes and spacing. The view rules control minimum contrast, minimum size, maximum table rows and tree depth. Defaults are available in schemas. For full control over grouping, run
@@ -122,6 +140,7 @@ The plan command creates presentation-plan.json. Edit it between plan and compil
 | `metrics` | two-column table, 1–4 data rows | Large values over labels |
 | `chart` | table with 1–3 numeric series | Editable bars, legend, baseline and the original values as labels |
 | `image` | image | Picture scaled to fit |
+| `model` | 3D file | Interactive view in HTML, still image in PowerPoint |
 
 A chart reads the first number in each cell, so values such as `89.1%`, `1,204` or `$42k` work, and each label shows the cell's original text. Bars start at zero, and negative values are rejected. A leaf may set `align` to `start`, `center` or `end` to place its text within its cell. The `section` component draws a dark divider slide like the cover.
 

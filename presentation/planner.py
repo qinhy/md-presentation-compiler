@@ -4,6 +4,8 @@ from collections import Counter
 
 from .models import Document, Node, Plan, Rules, Slide
 
+PICTURES = {"image", "model"}
+
 
 def leaf(block, kind=None):
     return Node(type=kind or block.kind, source=block.id)
@@ -28,9 +30,9 @@ def compose(blocks, number):
         )
     else:
         nodes = [leaf(b) for b in body]
-        if any(b.kind == "image" for b in body):
+        if any(b.kind in PICTURES for b in body):
             kind = "image_feature"
-            photo = next(b for b in body if b.kind == "image")
+            photo = next(b for b in body if b.kind in PICTURES)
             other = [leaf(b) for b in body if b != photo]
             nodes = (
                 [box("row", [leaf(photo), box("column", other)], [6, 4], "large")]
@@ -72,7 +74,7 @@ def plan(doc: Document):
             or b.kind == "table"
             or body[-1].kind == "table"
             or (b.kind == "list" and body[-1].kind == "list")
-            or (b.kind == "image" and any(x.kind == "image" for x in body))
+            or (b.kind in PICTURES and any(x.kind in PICTURES for x in body))
             or sum(len(x.text) for x in body) + len(b.text) > 540
         )
         if (

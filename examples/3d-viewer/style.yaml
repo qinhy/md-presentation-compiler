@@ -1,0 +1,13 @@
+schema_version: "1.0"
+foreground: "#142C2B"
+background: "#FAF7EE"
+accent: "#D5643D"
+muted: "#50645E"
+title: 118
+heading: 78
+body: 46
+caption: 30
+margin: 112
+gap: 40
+line_height: 1.32
+slide_numbers: true

@@ -3,3 +3,6 @@
 *.ttf binary
 *.ttc binary
 *.pptx binary
+*.pcd binary
+*.ply binary
+*.stl binary

@@ -142,10 +142,22 @@
             "text",
             "rectangle",
             "image",
+            "model",
             "table"
           ],
           "title": "Type",
           "type": "string"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/View"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "widths": {
           "default": [],
@@ -198,6 +210,65 @@
       ],
       "title": "Page",
       "type": "object"
+    },
+    "View": {
+      "additionalProperties": false,
+      "description": "Geometry layout and opening camera for one interactive 3D element.",
+      "properties": {
+        "asset": {
+          "title": "Asset",
+          "type": "string"
+        },
+        "distance": {
+          "exclusiveMinimum": 0,
+          "title": "Distance",
+          "type": "number"
+        },
+        "fov": {
+          "exclusiveMinimum": 0,
+          "title": "Fov",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "pitch": {
+          "title": "Pitch",
+          "type": "number"
+        },
+        "point": {
+          "exclusiveMinimum": 0,
+          "title": "Point",
+          "type": "number"
+        },
+        "points": {
+          "exclusiveMinimum": 0,
+          "title": "Points",
+          "type": "integer"
+        },
+        "triangles": {
+          "default": 0,
+          "title": "Triangles",
+          "type": "integer"
+        },
+        "yaw": {
+          "title": "Yaw",
+          "type": "number"
+        }
+      },
+      "required": [
+        "asset",
+        "points",
+        "yaw",
+        "pitch",
+        "fov",
+        "distance",
+        "point",
+        "label"
+      ],
+      "title": "View",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -226,6 +297,14 @@
       },
       "default": {},
       "title": "Images",
+      "type": "object"
+    },
+    "models": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Models",
       "type": "object"
     },
     "schema_version": {

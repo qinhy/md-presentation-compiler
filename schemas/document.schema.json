@@ -47,6 +47,7 @@
             "text",
             "list",
             "image",
+            "model",
             "table",
             "code",
             "quote",
@@ -73,6 +74,20 @@
         "text": {
           "default": "",
           "title": "Text",
+          "type": "string"
+        },
+        "up": {
+          "default": "",
+          "enum": [
+            "",
+            "x",
+            "y",
+            "z",
+            "-x",
+            "-y",
+            "-z"
+          ],
+          "title": "Up",
           "type": "string"
         }
       },

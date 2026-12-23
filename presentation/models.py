@@ -22,12 +22,15 @@ class Model(BaseModel):
 
 class Block(Model):
     id: Key
-    kind: Literal["heading", "text", "list", "image", "table", "code", "quote", "notes"]
+    kind: Literal[
+        "heading", "text", "list", "image", "model", "table", "code", "quote", "notes"
+    ]
     text: str = ""
     cite: str = ""
     items: list[str] = []
     cells: list[list[str]] = []
     asset: str = ""
+    up: Literal["", "x", "y", "z", "-x", "-y", "-z"] = ""
     line: PositiveInt
     section: Key
     boundary: int
@@ -51,6 +54,7 @@ class Node(Model):
         "text",
         "list",
         "image",
+        "model",
         "table",
         "metrics",
         "code",
@@ -136,6 +140,7 @@ class Rules(Model):
     min_contrast: float = Field(default=4.5, ge=1, le=21)
     max_rows: int = Field(default=8, ge=2, le=20)
     max_depth: int = Field(default=5, ge=2, le=12)
+    max_vertices: int = Field(default=300_000, ge=1000, le=2_000_000)
 
 
 class Bounds(Model):
@@ -145,9 +150,23 @@ class Bounds(Model):
     h: PositiveInt
 
 
+class View(Model):
+    """Geometry layout and opening camera for one interactive 3D element."""
+
+    asset: str
+    points: PositiveInt
+    triangles: int = 0
+    yaw: float
+    pitch: float
+    fov: PositiveFloat
+    distance: PositiveFloat
+    point: PositiveFloat
+    label: str
+
+
 class Element(Model):
     id: Key
-    type: Literal["text", "rectangle", "image", "table"]
+    type: Literal["text", "rectangle", "image", "model", "table"]
     source: Key | None = None
     bounds: Bounds
     color: Color
@@ -164,6 +183,7 @@ class Element(Model):
     header: Color = "#171717"
     paper: Color = "#FFFFFF"
     padding: int = 0
+    view: View | None = None
 
 
 class Page(Model):
@@ -181,4 +201,5 @@ class IR(Model):
     author: str
     slides: list[Page]
     images: dict[str, str] = {}
+    models: dict[str, str] = {}
     fonts: dict[str, str] = {}

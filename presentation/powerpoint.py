@@ -104,7 +104,7 @@ def render(ir, resources):
             if e.type == "text":
                 shape = sh.add_textbox(*pos)
                 write(shape.text_frame, e, e.lines, e.color)
-            elif e.type == "image":
+            elif e.type in ("image", "model"):  # A 3D view becomes its still image.
                 shape = sh.add_picture(BytesIO(resources[e.asset]), *pos)
                 shape._element.find(".//" + qn("p:cNvPr")).set("descr", e.alt)
             elif e.type == "rectangle":

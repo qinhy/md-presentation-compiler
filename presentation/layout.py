@@ -7,7 +7,8 @@ from math import ceil
 
 from PIL import Image, ImageOps
 
-from .models import IR, Bounds, Element, Page
+from . import geometry
+from .models import IR, Bounds, Element, Page, View
 from .source import digest, local
 from .typography import Faces, font, wrap
 
@@ -285,6 +286,48 @@ class Layout:
             )
             return w
 
+    def model(self, src, b):
+        """Store normalized geometry for the web and a still of its opening view."""
+        path = local(self.root, src.asset)
+        mesh, total = geometry.prepare(
+            path, src.up, self.rules.max_vertices, self.ink, self.s.accent, self.s.muted
+        )
+        # A slight tint of the ink sets the viewer window apart from the slide.
+        mix = geometry.hexrgb(self.page.background) * 0.94 + geometry.hexrgb(self.ink) * 0.06
+        paper = "#" + "".join(f"{round(c):02X}" for c in mix)
+        distance, point = geometry.camera(mesh, b.w / b.h)
+        still = geometry.poster(mesh, b.w, b.h, paper, distance, point)
+        payload = geometry.pack(mesh)
+        image, name = digest(still) + ".png", digest(payload) + ".bin"
+        self.resources[image], self.resources[name] = still, payload
+        self.ir.images[image], self.ir.models[name] = digest(still), digest(payload)
+        shown = len(mesh.points)
+        if mesh.faces is not None:
+            size = f"{len(mesh.faces):,} triangles"
+        elif shown < total:
+            size = f"{shown:,} of {total:,} points"
+        else:
+            size = f"{total:,} points"
+        self.add(
+            "model",
+            b,
+            src.id,
+            asset=image,
+            alt=src.text,
+            paper=paper,
+            view=View(
+                asset=name,
+                points=shown,
+                triangles=0 if mesh.faces is None else len(mesh.faces),
+                yaw=geometry.YAW,
+                pitch=geometry.PITCH,
+                fov=geometry.FOV,
+                distance=distance,
+                point=point,
+                label=f"{path.name}  ·  {size}",
+            ),
+        )
+
     def place(self, n, b):
         if n.children:
             gap = round(self.s.gap * {"small": 0.5, "medium": 1, "large": 2}[n.gap])
@@ -297,7 +340,7 @@ class Layout:
         src = self.blocks[n.source]
         if n.type == "image":
             self.image(src.asset, b, src.text, src.id)
-        elif n.type in ("table", "metrics", "quote", "chart"):
+        elif n.type in ("table", "metrics", "quote", "chart", "model"):
             getattr(self, n.type)(src, b)
         elif n.type == "list":
             for item, slot in zip(src.items, split(b, False, [1] * len(src.items), 14)):
