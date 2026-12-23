@@ -8,6 +8,7 @@ from pathlib import PurePosixPath
 
 import numpy as np
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 FORMATS = {".pcd": "z", ".ply": "z", ".stl": "z", ".obj": "y"}
 # Rows map the source axes to a right-handed, z-up frame.
@@ -19,6 +20,7 @@ UP = {
     "x": [[0, 1, 0], [0, 0, 1], [1, 0, 0]],
     "-x": [[0, 0, 1], [0, 1, 0], [-1, 0, 0]],
 }
+STAMP = "mdpres-preview"
 YAW, PITCH, FOV = -60.0, 28.0, 30.0
 
 
@@ -339,6 +341,12 @@ def hexrgb(color):
     return np.array([int(color[i : i + 2], 16) for i in (1, 3, 5)], dtype=float)
 
 
+def window(background, ink):
+    """A slight tint of the ink sets the viewer window apart from the slide."""
+    mix = hexrgb(background) * 0.94 + hexrgb(ink) * 0.06
+    return "#" + "".join(f"{round(c):02X}" for c in mix)
+
+
 def view_axes():
     """Right, up and toward-viewer directions of the initial camera."""
     y, p = radians(YAW), radians(PITCH)
@@ -452,7 +460,7 @@ def _draw_faces(canvas, x, y, z, rgb, faces, light):
             canvas.put(px[row, col], py[row, col], depth, np.clip(shade, 0, 255).astype(np.uint8))
 
 
-def poster(mesh, w, h, paper, distance, point):
+def poster(mesh, w, h, paper, distance, point, stamp=""):
     """Draw the viewer's opening frame at twice the size, then smooth it down."""
     scale = 2
     W, H = w * scale, h * scale
@@ -476,5 +484,17 @@ def poster(mesh, w, h, paper, distance, point):
         _draw_faces(canvas, x, y, z, rgb, mesh.faces, light)
     img = Image.fromarray(canvas.rgb.reshape(H, W, 3), "RGB").resize((w, h), Image.Resampling.BOX)
     buf = BytesIO()
-    img.save(buf, format="PNG")
+    info = PngInfo()
+    if stamp:
+        info.add_text(STAMP, stamp)
+    img.save(buf, format="PNG", pnginfo=info)
     return buf.getvalue()
+
+
+def read_stamp(path):
+    """The fingerprint in a generated preview, or an empty string for any other file."""
+    try:
+        with Image.open(path) as img:
+            return str(img.info.get(STAMP, ""))
+    except (OSError, ValueError, SyntaxError):
+        return ""

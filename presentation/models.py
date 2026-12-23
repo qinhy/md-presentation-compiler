@@ -30,6 +30,7 @@ class Block(Model):
     items: list[str] = []
     cells: list[list[str]] = []
     asset: str = ""
+    preview: str = ""
     up: Literal["", "x", "y", "z", "-x", "-y", "-z"] = ""
     line: PositiveInt
     section: Key

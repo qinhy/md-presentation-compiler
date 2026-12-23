@@ -5,12 +5,12 @@ import os
 import platform
 import tempfile
 from importlib.metadata import version
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 from PIL import features
 
-from . import layout, planner, powerpoint, web
+from . import geometry, layout, planner, powerpoint, web
 from .models import IR, Document, Plan, Rules, Style
 from .source import digest, local, parse
 from .typography import VENDOR, font
@@ -61,6 +61,9 @@ def config(root, file, cls):
         if path.exists()
         else {}
     )
+
+
+PREVIEW = (1280, 800)
 
 
 class Project:
@@ -131,10 +134,74 @@ class Project:
         save(self.planfile, dump(planner.plan(doc)))
         self.log.append("Wrote presentation-plan.json")
 
+    def preview_stamp(self, block, style, rules):
+        """Identify every input that changes the look of a preview."""
+        source = local(self.root, block.asset)
+        colors = [style.background, style.foreground, style.accent, style.muted]
+        return fingerprint(source, block.up, colors, rules.max_vertices, PREVIEW)
+
+    def write_previews(self):
+        """Draw the still images that linked 3D files show in Markdown editors."""
+        doc = self.inspect()
+        style = config(self.root, "style.yaml", Style)
+        rules = config(self.root, "view-rules.yaml", Rules)
+        jobs = {}
+        # Check every target first, so a problem leaves all files untouched.
+        for b in (b for b in doc.blocks if b.kind == "model"):
+            if not b.preview:
+                name = PurePosixPath(b.asset).with_suffix(".preview.png")
+                title = f' "up={b.up}"' if b.up else ""
+                self.log.append(
+                    f"line {b.line}: no preview. To add one, write [![{b.text}]({name})]({b.asset}{title}) and run previews again"
+                )
+                continue
+            path = (self.root / b.preview).resolve()
+            if not path.is_relative_to(self.root) or path.suffix.lower() != ".png":
+                raise ValueError(
+                    f"Preview at line {b.line} must be a .png inside the project: {b.preview}"
+                )
+            stamp = self.preview_stamp(b, style, rules)
+            if jobs.get(path, (stamp,))[0] != stamp:
+                raise ValueError(f"Two different 3D views share the preview {b.preview}")
+            if path.exists() and not self.force and not geometry.read_stamp(path):
+                raise ValueError(
+                    f"{b.preview} was not made by this command. Rename the preview or use previews --force to replace it"
+                )
+            jobs[path] = (stamp, b)
+        for path, (stamp, b) in jobs.items():
+            if path.exists() and not self.force and geometry.read_stamp(path) == stamp:
+                self.log.append(f"{b.preview}: current")
+                continue
+            ink = style.foreground
+            mesh, _ = geometry.prepare(
+                local(self.root, b.asset), b.up, rules.max_vertices, ink, style.accent, style.muted
+            )
+            w, h = PREVIEW
+            paper = geometry.window(style.background, ink)
+            save(path, geometry.poster(mesh, w, h, paper, *geometry.camera(mesh, w / h), stamp))
+            self.log.append(f"{b.preview}: written")
+        if not jobs and not self.log[1:]:
+            self.log.append("No 3D files in this deck")
+
+    def check_previews(self, doc, style, rules):
+        for b in doc.blocks:
+            if not b.preview:
+                continue
+            path = self.root / b.preview
+            stamp = geometry.read_stamp(path)
+            if not path.is_file():
+                state = "is missing"
+            elif stamp and stamp != self.preview_stamp(b, style, rules):
+                state = "is out of date"
+            else:  # Pictures from other tools carry no stamp and are left alone.
+                continue
+            self.log.append(f"warning: {b.preview} {state}. Run mdpres previews")
+
     def compile(self):
         doc = self.inspect()
         style = config(self.root, "style.yaml", Style)
         rules = config(self.root, "view-rules.yaml", Rules)
+        self.check_previews(doc, style, rules)
         if self.planfile.exists():
             p = Plan.model_validate_json(self.planfile.read_bytes())
         else:

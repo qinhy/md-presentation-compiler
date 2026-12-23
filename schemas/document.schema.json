@@ -66,6 +66,11 @@
           "title": "Line",
           "type": "integer"
         },
+        "preview": {
+          "default": "",
+          "title": "Preview",
+          "type": "string"
+        },
         "section": {
           "pattern": "^[\\w.-]+$",
           "title": "Section",

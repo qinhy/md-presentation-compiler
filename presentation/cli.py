@@ -57,12 +57,12 @@ def serve(project, port, watch):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="mdpres", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("inspect", "plan", "compile", "build", "validate", "serve", "schemas"):
+    for name in ("inspect", "plan", "previews", "compile", "build", "validate", "serve", "schemas"):
         cmd = sub.add_parser(name)
         if name == "schemas":
             continue
         cmd.add_argument("source", nargs="?", default="content.md")
-        if name in {"plan", "compile", "build"}:
+        if name in {"plan", "previews", "compile", "build"}:
             cmd.add_argument("--force", action="store_true")
         if name in {"build", "validate"}:
             cmd.add_argument("--target", choices=["web", "pptx", "all"], default="all")
@@ -80,6 +80,8 @@ def main(argv=None):
             return 0
         if args.command == "plan":
             project.write_plan()
+        elif args.command == "previews":
+            project.write_previews()
         elif args.command == "serve":
             serve(project, args.port, args.watch)
         elif args.command == "compile":

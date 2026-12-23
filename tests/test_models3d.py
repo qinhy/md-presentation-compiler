@@ -9,6 +9,7 @@ from PIL import Image
 from pptx import Presentation
 
 from presentation import geometry
+from presentation.cli import main
 from presentation.compiler import Project
 from presentation.source import parse
 
@@ -207,3 +208,75 @@ def test_3d_example(tmp_path):
     ir = Project(tmp_path / "deck/content.md").build()
     views = [e.view for page in ir.slides for e in page.elements if e.view]
     assert [(v.points, v.triangles) for v in views] == [(28800, 0), (4800, 9600), (256, 512)]
+
+
+LINKED = '# Part\n\n[![A "small" part](part.preview.png)](part.PLY "up=-y")\n'
+
+
+def test_linked_preview_keeps_the_block_id(deck):
+    plain = parse(deck.read_bytes()).blocks[1]
+    linked = parse(LINKED.encode()).blocks[1]
+    assert linked.preview == "part.preview.png"
+    assert linked.model_copy(update={"preview": ""}) == plain
+
+
+@pytest.mark.parametrize("text", ["[![x](a.png)](b.html)", "[![x](a.ply)](b.ply)", "[![x](a.png)](b.ply) more"])
+def test_other_linked_images_are_rejected(text):
+    with pytest.raises(ValueError):
+        parse(text.encode())
+
+
+def test_previews(deck):
+    root = deck.parent
+    png = root / "part.preview.png"
+    deck.write_text(LINKED, encoding="utf-8")
+    job = Project(deck)
+    job.build()
+    assert any("is missing" in line for line in job.log) and not png.exists()
+    assert main(["previews", str(deck)]) == 0
+    assert Image.open(png).size == (1280, 800)
+    job = Project(deck)
+    job.build()
+    assert not any("warning" in line for line in job.log)
+    job = Project(deck)
+    job.write_previews()
+    assert job.log[-1] == "part.preview.png: current"
+    (root / "part.PLY").write_bytes(ply("ascii").replace(b"0 0 3", b"0 0 5"))
+    job = Project(deck)
+    job.compile()
+    assert any("out of date" in line for line in job.log)
+    job = Project(deck)
+    job.write_previews()
+    assert job.log[-1] == "part.preview.png: written"
+
+
+def test_previews_keep_other_pictures(deck):
+    png = deck.parent / "part.preview.png"
+    Image.new("RGB", (9, 9), "red").save(png)
+    before = png.read_bytes()
+    deck.write_text(LINKED, encoding="utf-8")
+    job = Project(deck)
+    job.compile()
+    assert not any("warning" in line for line in job.log)
+    assert main(["previews", str(deck)]) == 2 and png.read_bytes() == before
+    assert main(["previews", str(deck), "--force"]) == 0 and png.read_bytes() != before
+
+
+@pytest.mark.parametrize("name", ["../out.png", "part.jpg"])
+def test_preview_target_is_checked(deck, name):
+    deck.write_text(LINKED.replace("part.preview.png", name), encoding="utf-8")
+    with pytest.raises(ValueError, match="inside the project"):
+        Project(deck).write_previews()
+    assert not (deck.parent / name).exists()
+
+
+def test_previews_cannot_share_a_file(deck):
+    deck.write_text(LINKED + "\n" + LINKED.split("\n\n")[1].replace("up=-y", "up=x"), encoding="utf-8")
+    with pytest.raises(ValueError, match="share the preview"):
+        Project(deck).write_previews()
+
+
+def test_previews_suggest_the_linked_form(deck):
+    job = Project(deck)
+    job.write_previews()
+    assert '[![A "small" part](part.preview.png)](part.PLY "up=-y")' in job.log[-1]

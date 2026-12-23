@@ -292,9 +292,7 @@ class Layout:
         mesh, total = geometry.prepare(
             path, src.up, self.rules.max_vertices, self.ink, self.s.accent, self.s.muted
         )
-        # A slight tint of the ink sets the viewer window apart from the slide.
-        mix = geometry.hexrgb(self.page.background) * 0.94 + geometry.hexrgb(self.ink) * 0.06
-        paper = "#" + "".join(f"{round(c):02X}" for c in mix)
+        paper = geometry.window(self.page.background, self.ink)
         distance, point = geometry.camera(mesh, b.w / b.h)
         still = geometry.poster(mesh, b.w, b.h, paper, distance, point)
         payload = geometry.pack(mesh)

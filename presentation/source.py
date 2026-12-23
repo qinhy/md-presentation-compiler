@@ -22,6 +22,13 @@ def local(root: Path, name: str):
     return path
 
 
+def model_options(title, line):
+    option = re.fullmatch(r"(?:up=(\S+))?", title or "")
+    if not option or (option[1] and option[1] not in UP):
+        raise ValueError(f'Use a 3D title such as "up=y" ({", ".join(UP)}) at line {line}')
+    return option[1] or ""
+
+
 def inline(token):
     parts = []
     for t in token.children or []:
@@ -127,14 +134,23 @@ def parse(data: bytes):
                 pic = content.children[0]
                 asset = pic.attrGet("src")
                 if is_model(asset):
-                    option = re.fullmatch(r"(?:up=(\S+))?", pic.attrGet("title") or "")
-                    if not option or (option[1] and option[1] not in UP):
-                        raise ValueError(
-                            f'Use a 3D title such as "up=y" ({", ".join(UP)}) at line {line}'
-                        )
-                    add("model", line, asset=asset, text=pic.content, up=option[1] or "")
+                    up = model_options(pic.attrGet("title"), line)
+                    add("model", line, asset=asset, text=pic.content, up=up)
                 else:
                     add("image", line, asset=asset, text=pic.content)
+            elif [c.type for c in content.children] == [
+                "link_open",
+                "image",
+                "link_close",
+            ] and is_model(content.children[0].attrGet("href")):
+                link, pic = content.children[:2]
+                preview = pic.attrGet("src")
+                if is_model(preview):
+                    raise ValueError(f"Link a picture, not a 3D file, at line {line}")
+                up = model_options(link.attrGet("title"), line)
+                add("model", line, asset=link.attrGet("href"), text=pic.content, up=up)
+                # Outside the ID digest, so adding a preview keeps saved plans valid.
+                blocks[-1].preview = preview
             else:
                 add("text", line, text=inline(content))
         elif t.type in ("bullet_list_open", "ordered_list_open"):

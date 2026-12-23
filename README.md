@@ -36,7 +36,7 @@ The [business example](examples/business/content.md) uses fictional pilot data a
 
 The [route rollout review](examples/route-rollout/content.md) is a full 19-slide steering-committee deck with fictional data. It uses every component in one hand-edited plan. The deck includes a cover, an agenda, section dividers and a metric grid. It also has a two-series and a single-series bar chart, a native table, a before-and-after comparison, an image with commentary, a code block, two quotes (one in Japanese), a four-step timeline and a closing slide. Thirteen slides carry speaker notes, and both logos, a classification label and a footer are set. Run `mdpres build examples/route-rollout/content.md` and `mdpres validate examples/route-rollout/content.md`. To recreate its logo and route map, run `python tools/route_assets.py`.
 
-The [3D viewer example](examples/3d-viewer/content.md) shows a point cloud and two meshes in interactive windows. Run `mdpres build examples/3d-viewer/content.md`. To recreate its synthetic PCD, PLY and OBJ files, run `python tools/model_assets.py`.
+The [3D viewer example](examples/3d-viewer/content.md) shows a point cloud and two meshes in interactive windows. Run `mdpres build examples/3d-viewer/content.md`. To recreate its synthetic PCD, PLY and OBJ files, run `python tools/model_assets.py`, then `mdpres previews examples/3d-viewer/content.md`.
 
 ## Company branding
 
@@ -110,6 +110,14 @@ Place a local 3D file on a line by itself with the image syntax. The compiler su
 ![Gear housing](assets/housing.obj "up=z")
 ```
 
+Markdown editors and GitHub cannot draw these files. To show a picture there, link a PNG to the 3D file and let the compiler draw it. An `up` title goes with the 3D file.
+
+```markdown
+[![Gear housing](assets/housing.preview.png)](assets/housing.obj "up=z")
+```
+
+Run `mdpres previews path/to/content.md` to create the linked PNGs. The slides still show the interactive view. A build never writes previews, but it warns when one is missing or out of date. The command keeps pictures made by other tools unless you add `--force`.
+
 In the HTML, drag to rotate, right-drag or Shift-drag to pan, and scroll or pinch to zoom. Buttons spin the model, reset the view and open it full screen. The arrow keys still change slides after mouse use. Press Tab to focus the view, then use the arrow keys to rotate, + and - to zoom, 0 to reset and Escape to leave. The viewer needs WebGL2 and works offline. Without WebGL2, and in PowerPoint, the slide shows a still image of the opening view.
 
 PCD, PLY and STL files are read as Z-up and OBJ files as Y-up. Override this with a title such as `"up=-y"`. Vertex colors are used when present. Otherwise clouds are colored by height and meshes use the muted style color. Materials, textures, normals and glTF files are not supported.
@@ -153,6 +161,7 @@ Repository-local instructions for Codex and Claude Code are included. Ask the ag
 | Command | Result |
 |---|---|
 | `mdpres serve --watch` | Serve locally on port 8000 and rebuild web on edits. Refresh the browser after a change. |
+| `mdpres previews` | Draw the PNG previews that linked 3D files show in Markdown editors |
 | `mdpres build --target pptx` | Emit only PowerPoint |
 | `mdpres build --target web` | Emit only standalone HTML |
 | `mdpres validate --target web` | Check an existing web build against the current inputs |
